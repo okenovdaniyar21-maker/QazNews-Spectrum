@@ -1,0 +1,36 @@
+{
+  "_comment": "Справочник источников. group: gov | loyal | neutral | independent (шкала слева направо: государственные → лояльные → нейтральные → независимые). fetch: способы сбора (gnews = Google News RSS по site:домен, rss = прямая RSS-лента). factuality и owner — оценка команды, её нужно обосновать.",
+  "groups": {
+    "gov": "Государственные",
+    "loyal": "Лояльные",
+    "neutral": "Нейтральные",
+    "independent": "Независимые"
+  },
+  "sources": [
+    {"id": "inform",     "name": "Kazinform",            "domain": "inform.kz",        "group": "gov",         "factuality": "high",   "owner": "Государство (МИА «Казинформ»)", "fetch": [{"type": "gnews"}]},
+    {"id": "kazpravda",  "name": "Казахстанская правда", "domain": "kazpravda.kz",     "group": "gov",         "factuality": "high",   "owner": "Государство",                    "fetch": [{"type": "gnews"}]},
+    {"id": "akorda",     "name": "Akorda.kz",            "domain": "akorda.kz",        "group": "gov",         "factuality": "high",   "owner": "Администрация Президента",       "fetch": [{"type": "rss", "url": "https://akorda.kz/ru/rss"}, {"type": "gnews"}]},
+    {"id": "24kz",       "name": "24KZ",                 "domain": "24.kz",            "group": "gov",         "factuality": "high",   "owner": "Государство (Агентство «Хабар»)", "fetch": [{"type": "gnews"}]},
+    {"id": "khabar",     "name": "Хабар",                "domain": "khabar.kz",        "group": "gov",         "factuality": "high",   "owner": "Государство (Агентство «Хабар»)", "fetch": [{"type": "gnews"}]},
+    {"id": "primeminister", "name": "Primeminister.kz",  "domain": "primeminister.kz", "group": "gov",         "factuality": "high",   "owner": "Правительство РК",               "fetch": [{"type": "gnews"}]},
+
+    {"id": "tengri",     "name": "Tengrinews",           "domain": "tengrinews.kz",    "group": "neutral",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "rss", "url": "https://tengrinews.kz/news.rss"}, {"type": "gnews"}], "article_domains": ["tengrisport.kz", "tengrihealth.kz"]},
+    {"id": "zakon",      "name": "Zakon.kz",             "domain": "zakon.kz",         "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}]},
+    {"id": "nur",        "name": "NUR.KZ",               "domain": "nur.kz",           "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}]},
+    {"id": "inbusiness", "name": "Inbusiness.kz",        "domain": "inbusiness.kz",    "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "rss", "url": "https://inbusiness.kz/ru/rss"}, {"type": "gnews"}]},
+    {"id": "kursiv",     "name": "Курсив",               "domain": "kz.kursiv.media",  "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "rss", "url": "https://kz.kursiv.media/feed/"}, {"type": "gnews"}]},
+    {"id": "informburo", "name": "Informburo",           "domain": "informburo.kz",    "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}, {"type": "news_sitemap", "url": "https://informburo.kz/sitemap-news.xml"}]},
+    {"id": "bes",        "name": "BES.media",            "domain": "bes.media",        "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}]},
+    {"id": "caravan",    "name": "Караван",              "domain": "caravan.kz",       "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "rss", "url": "https://www.caravan.kz/feed/"}, {"type": "gnews"}]},
+    {"id": "ktk",        "name": "КТК",                  "domain": "ktk.kz",           "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}]},
+    {"id": "lada",       "name": "Lada.kz",              "domain": "lada.kz",          "group": "loyal",       "factuality": "medium", "owner": "Частное (региональное)",         "fetch": [{"type": "rss", "url": "https://www.lada.kz/rss.xml"}, {"type": "gnews"}]},
+    {"id": "kapital",    "name": "Kapital.kz",           "domain": "kapital.kz",       "group": "loyal",       "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}]},
+
+    {"id": "vlast",      "name": "Власть",               "domain": "vlast.kz",         "group": "independent", "factuality": "high",   "owner": "Независимое — уточнить",         "fetch": [{"type": "gnews"}]},
+    {"id": "ulys",       "name": "Ulysmedia",            "domain": "ulysmedia.kz",     "group": "independent", "factuality": "high",   "owner": "Независимое — уточнить",         "fetch": [{"type": "gnews"}]},
+    {"id": "azattyqasia","name": "Азаттык Азия",         "domain": "azattyqasia.org",  "group": "independent", "factuality": "high",   "owner": "RFE/RL (финансирование Конгресса США)", "fetch": [{"type": "gnews"}]},
+    {"id": "azattyq",    "name": "Радио Азаттык",        "domain": "rus.azattyq.org",  "group": "independent", "factuality": "high",   "owner": "RFE/RL (финансирование Конгресса США)", "fetch": [{"type": "gnews"}]},
+    {"id": "forbes",     "name": "Forbes Kazakhstan",    "domain": "forbes.kz",        "group": "independent", "factuality": "high",   "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}]},
+    {"id": "exclusive",  "name": "Exclusive.kz",         "domain": "exclusive.kz",     "group": "independent", "factuality": "medium", "owner": "Частное — уточнить",             "fetch": [{"type": "gnews"}]}
+  ]
+}

@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QazNews Spectrum</title>
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gov:#5B7BA8; --loyal:#C2A15A; --neutral:#9C978C; --independent:#6A9A76;
+  --f-high:#7FA886; --f-medium:#C2A15A; --f-low:#A85C55;
+}
+[data-theme=dark]{--bg:#121212;--bar:#0c0c0c;--card:#262626;--card2:#1c1c1c;--line:#333;--line2:#2b2b2b;--ink:#EDEAE3;--mute:#9E998F;--dim:#6E6A63;--sand:#D9C7A3;--sand-ink:#151515;--track:#1a1a1a;--hover:#2e2e2e}
+[data-theme=light]{--bg:#EEEDE7;--bar:#1b1b1b;--card:#F7F6F2;--card2:#E7E5DD;--line:#D3D0C6;--line2:#DFDCD3;--ink:#1A1A1A;--mute:#5F5B53;--dim:#8B867C;--sand:#1A1A1A;--sand-ink:#F4F2EC;--track:#DCD9CF;--hover:#ECEAE3}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* utility bar */
+.util{background:var(--bar);color:#bdb8ae;font-size:12px}
+.util .wrap{display:flex;gap:18px;height:32px;align-items:center}
+.util .sp{flex:1}
+.util a,.util button{color:#bdb8ae}.util a:hover,.util button:hover{color:#fff}
+/* header */
+header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:30}
+.hdr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:70px;gap:16px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:0 10px;max-width:330px;height:38px}
+.search input{background:none;border:0;outline:0;flex:1;font-size:14px}
+.search svg{flex:none;opacity:.6}
+.logo{font-family:Oswald,"Roboto Condensed","sans-serif-condensed",Inter,sans-serif;font-weight:700;font-size:30px;letter-spacing:.14em;line-height:1}
+.logo small{display:block;font-family:Inter;font-size:9.5px;letter-spacing:.32em;color:var(--mute);text-align:center;margin-top:4px;font-weight:600}
+.hdr .right{display:flex;justify-content:flex-end;gap:10px}
+.btn{height:38px;padding:0 16px;border-radius:7px;font-size:14px;font-weight:600;background:var(--sand);color:var(--sand-ink);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{filter:brightness(1.07)}
+.btn.out{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.55;cursor:wait}
+[hidden]{display:none!important}
+nav.topics .wrap{display:flex;gap:12px;min-height:46px;align-items:center}
+.home-link{font-size:17px;font-weight:800;letter-spacing:-.02em;padding:9px 0 7px;border-bottom:2px solid transparent}
+.home-link.on{border-color:var(--sand)}
+.nav-sections{position:relative;margin-left:4px}
+.nav-sections summary,.fold>summary{list-style:none;cursor:pointer}
+.nav-sections summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}
+.nav-sections summary{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;color:var(--mute);font-size:13.5px;font-weight:600}
+.nav-sections[open] summary,.nav-sections summary:hover,.nav-sections summary.on{color:var(--ink);background:var(--card2)}
+.chevron{width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px;flex:none}
+details[open]>summary .chevron{transform:rotate(225deg);margin-top:3px}
+.nav-menu{position:absolute;z-index:35;inset:calc(100% + 5px) auto auto 0;width:216px;max-width:calc(100vw - 114px);max-height:min(58vh,340px);overflow:auto;display:grid;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:9px;box-shadow:0 14px 28px #0004}
+.nav-menu a{padding:7px 9px;border-radius:5px;color:var(--mute);font-size:13.5px;overflow-wrap:anywhere}
+.nav-menu a:hover,.nav-menu a.on{background:var(--hover);color:var(--ink)}
+.fold>summary{display:none}
+.feed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.feed-head h2{font-size:19px;line-height:1.25}
+.feed-sort{color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px;padding:6px;max-width:100%}
+.feed-sort option{background:var(--card);color:var(--ink)}
+.feed-more{margin:20px auto 0;display:flex;width:max-content}
+.hot{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:750;color:var(--sand);border:1px solid var(--line);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.hot svg{color:#e5a363;flex:none}
+.hot-info{color:var(--mute);font-size:12px;font-weight:500}
+.feed-story h3 a,.lead-story h1 a{display:block}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ba9056;outline-offset:3px}
+
+/* common */
+h1{font-size:34px;line-height:1.15;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+h2{font-size:21px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:700}
+.mute{color:var(--mute)}.dim{color:var(--dim)}
+.box{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:18px}
+.box+.box{margin-top:16px}
+.boxh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:5px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.meta{font-size:12.5px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.view{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}.seg{transition:none!important}}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+
+/* bias bar */
+.bias{display:flex;height:22px;border-radius:5px;overflow:hidden;gap:2px;font-size:11.5px;font-weight:700;color:#fff}
+.bias.thin{height:6px;border-radius:99px;gap:1px}
+.seg{display:flex;align-items:center;padding:0 7px;white-space:nowrap;overflow:hidden;transition:flex-basis .8s cubic-bezier(.2,.8,.2,1);flex:0 0 0}
+.bias.thin .seg{padding:0}
+.covtxt{font-size:12.5px;color:var(--mute);margin-top:6px}
+.covtxt b{color:var(--ink);font-weight:600}
+
+/* home */
+.home{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:28px;padding:26px 0 60px}
+.lead-story{padding:15px 0 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:6px}
+.lead-story h1{font-size:30px;margin:8px 0 10px}
+.lead-story h1 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.lead-story p{color:var(--mute);margin-bottom:14px;font-size:15.5px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;padding:16px 0;border-bottom:1px solid var(--line2);align-items:center}
+.row h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.row h3{font-size:16.5px;line-height:1.35;margin-top:3px;font-weight:650}
+.brief li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line2);font-size:14px;line-height:1.45}
+.brief li:last-child{border:0}
+.gcov{display:grid;grid-template-columns:118px 1fr 40px;gap:8px;align-items:center;font-size:12.5px;margin-top:9px}
+.track{height:7px;background:var(--track);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px}
+.bs-mini{padding:12px 0;border-bottom:1px solid var(--line2);cursor:pointer}
+.bs-mini:last-child{border:0}
+.bs-mini h4{font-size:14px;font-weight:600;line-height:1.35;margin:6px 0 8px}
+.bs-mini:hover h4{text-decoration:underline}
+.bsgroup{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+.bslabel{font-size:11.5px;font-weight:700;color:var(--mute);margin-right:2px}
+.bsbadge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:4px;color:#fff}
+
+/* story */
+.story{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:30px;padding:24px 0 70px}
+.crumb{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crumb a:hover{color:var(--ink)}
+.story h1{margin:10px 0 14px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:18px 0 18px;overflow-x:auto}
+.tab{padding:10px 14px;font-size:14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--ink);border-color:var(--ink)}
+.tab:hover{color:var(--ink)}
+.summary li{margin:0 0 10px 20px;font-size:15.5px;line-height:1.55}
+.notes li{list-style:none;font-size:14px;padding:8px 0 8px 22px;position:relative;border-top:1px solid var(--line2)}
+.notes li:before{content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;border-radius:2px;background:var(--mute)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cmp .col{background:var(--card2);border:1px solid var(--line2);border-radius:9px;padding:14px;border-top:4px solid var(--c)}
+.cmp .col h4{font-size:13px;font-weight:700;display:flex;gap:7px;align-items:center;margin-bottom:8px}
+.cmp .col p{font-size:14px;line-height:1.5}
+.cmp .col ul{margin-top:8px}
+.cmp .col li{font-size:13px;color:var(--mute);margin:4px 0 0 16px}
+.cmp .col.none{opacity:.6;border-top-style:dashed}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:5px;letter-spacing:.02em}
+.axis b{font-weight:600;color:var(--mute)}
+.tone{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin-left:auto;text-transform:lowercase}
+.tone.критический,.tone.тревожный,.tone.сенсационный{color:#d79b93;border-color:#6b3d38}
+.tone.официальный,.tone.позитивный{color:#9fbbe0;border-color:#36506f}
+.cmp .col .lbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin:10px 0 3px}
+.cmp .col .hl-q{font-size:13.5px;line-height:1.4}
+.cmp .col .terms{display:flex;flex-wrap:wrap;gap:5px}
+.cmp .col .terms span{font-size:12px;padding:1px 7px;border-radius:5px;background:var(--track);color:var(--ink)}
+.cite{color:var(--sand);font-weight:600;font-size:.86em;white-space:nowrap}
+.sides{display:flex;gap:6px;align-items:center;margin:2px 0 10px}
+.side-tab{flex:1;min-height:38px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;white-space:nowrap}
+.side-tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cmp.panes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.cmp.panes::-webkit-scrollbar{display:none}
+.pane{flex:0 0 100%;scroll-snap-align:center;background:var(--card2);border:1px solid var(--line2);border-top:4px solid var(--c);border-radius:10px;padding:16px 16px 14px}
+.pane h4{font-size:13px;font-weight:700;display:flex;gap:7px;align-items:center;margin-bottom:10px}
+.pane .pane-lead{font-size:16px;line-height:1.5}
+.pane ul{margin-top:10px}.pane li{font-size:14px;color:var(--mute);margin:5px 0 0 18px}
+.pane .lbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin:12px 0 4px}
+.pane .terms{display:flex;flex-wrap:wrap;gap:5px}.pane .terms span{font-size:12.5px;padding:2px 8px;border-radius:5px;background:var(--track)}
+.more-cmp{margin-top:14px;border-top:1px solid var(--line2)}
+.more-cmp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:14px;font-weight:700}
+.more-cmp>summary::-webkit-details-marker{display:none}
+.seg{cursor:pointer}
+.qm{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);color:var(--mute);font-size:11px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle;flex:none;position:relative;top:-1px}
+.qm:hover,.qm.on{color:var(--ink);border-color:var(--mute)}
+.qm::after{content:"";position:absolute;inset:-12px}
+#hint{position:fixed;z-index:70;max-width:min(280px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 12px 30px #0006}
+/* хронология: как лента статуса инцидента — по горизонтали на ПК, по вертикали на телефоне */
+.stl{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;margin:4px 0 6px;padding-bottom:4px}
+.stl li{position:relative;padding:24px 16px 0 0}
+.stl li::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--line)}
+.stl li:last-child::before{right:auto;width:0}
+.stl li::after{content:"";position:absolute;top:0;left:0;width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 2px var(--c)}
+.stl li.now::after{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}}
+.stl b{display:block;font-size:13.5px;font-weight:700;color:var(--c);line-height:1.3}
+.stl p{font-size:13px;margin:3px 0 2px;line-height:1.4}
+.stl time{font-size:12px;color:var(--mute)}
+@media (max-width:760px){
+  .stl{display:block;margin-left:2px}
+  .stl li{padding:0 0 16px 24px}
+  .stl li::before{top:12px;bottom:0;left:6px;right:auto;width:2px;height:auto}
+  .stl li:last-child::before{display:none}
+  .stl li::after{top:2px}
+}
+.ai-note{font-size:13px;color:var(--mute);background:var(--card2);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin:0 0 14px}
+.lst h4{font-size:13px;font-weight:700;margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.lst li{font-size:14.5px;margin:0 0 7px 18px}
+.hl-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.hl-cols .col{border-top:4px solid var(--c);background:var(--card2);border-radius:9px;padding:12px 14px}
+.hl-cols .col h4{font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.hl{padding:9px 0;border-top:1px solid var(--line2);font-size:14px;line-height:1.4}
+.hl:first-of-type{border-top:0}
+.hl a:hover{text-decoration:underline}
+.hl small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+mark{background:rgba(194,161,90,.28);color:inherit;border-radius:3px;padding:0 2px}
+.frame{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
+.frame.критическая,.frame.тревожная,.frame.сенсационная{color:#d79b93;border-color:#6b3d38}
+.frame.официальная,.frame.позитивная{color:#9fbbe0;border-color:#36506f}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.fbtn{padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}
+.fbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.art{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:15px 0;border-bottom:1px solid var(--line2)}
+.ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;position:relative;overflow:hidden;border:2px solid var(--c);background:var(--c)}
+.ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.art a.t{display:block;font-size:16px;font-weight:600;line-height:1.35;margin:3px 0 5px}
+.art a.t:hover{text-decoration:underline;text-underline-offset:3px}
+.fulltext{margin-top:8px;font-size:13.5px;line-height:1.55;color:var(--mute);white-space:pre-line}.fulltext summary{cursor:pointer;color:var(--ink);font-weight:600;margin-bottom:6px}.text-note{font-size:12.5px;color:var(--dim);margin-top:6px}
+.kv{display:grid;grid-template-columns:1fr auto;font-size:14px}
+.kv>*{padding:7px 0;border-bottom:1px solid var(--line2)}
+.kv>:nth-child(odd){color:var(--mute)}
+.kv>:nth-child(even){text-align:right;font-weight:600}
+.kv>:nth-last-child(-n+2){border:0}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;height:220px;margin:6px 0 8px}
+.pill{background:var(--track);border-radius:99px;display:flex;flex-direction:column-reverse;align-items:center;gap:5px;padding:6px 4px;position:relative;overflow:hidden}
+.pill .fill{position:absolute;inset:auto 0 0 0;opacity:.25;border-radius:99px}
+.pill .ava{width:34px;height:34px;flex:none;z-index:1}
+.pill-l{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:11.5px;color:var(--mute)}
+.tl{position:relative;margin-left:6px}
+.tl div{position:relative;padding:0 0 12px 18px;border-left:2px solid var(--line);font-size:13.5px}
+.tl div:last-child{border-color:transparent}
+.tl div:before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tl small{color:var(--mute);margin-left:6px}
+
+/* blindspot page */
+.pagehead{padding:30px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.pagehead p{color:var(--mute);margin-top:6px;max-width:720px}
+.bscols{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding-bottom:60px}
+.bscols>div>h2{margin-bottom:4px}
+.bscard{padding:16px 0;border-bottom:1px solid var(--line2);cursor:pointer}
+.bscard h3{font-size:17px;line-height:1.35;margin:8px 0 10px;font-weight:650}
+.bscard:hover h3{text-decoration:underline}
+.bsrow{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;font-size:12.5px;margin-top:6px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.method p,.method li{font-size:15px;color:var(--ink);max-width:780px}
+.method h2{margin:28px 0 10px}.method li{margin:6px 0 6px 20px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:50}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#0b0b0b;color:#eee;border:1px solid #3a3a3a;border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:280px;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;font-size:12.5px;color:var(--dim)}
+@media (max-width:1100px){.home{grid-template-columns:minmax(0,1fr) 280px}.home>.left{display:none}.story{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .wrap{padding-inline:16px}
+  .util .wrap{gap:12px;height:34px;justify-content:space-between}
+  .util .sp,#u-date,#u-upd{display:none}
+  .hdr{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;height:auto;padding-block:8px}
+  .hdr .logo{grid-column:1;grid-row:1;justify-self:start;font-size:25px}
+  .hdr .logo small{text-align:left;font-size:8px}
+  .hdr .right{grid-column:2;grid-row:1;gap:4px}
+  .hdr .right .btn{height:40px;padding-inline:8px;font-size:12px}
+  .hdr .search{grid-column:1/-1;grid-row:2;width:100%;max-width:none;height:36px}
+  .search input{font-size:16px;width:100%}
+  nav.topics .wrap{min-height:44px}
+  .nav-sections summary{min-height:42px}
+  .nav-menu a{min-height:40px;display:flex;align-items:center}
+  .home{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px 0 32px}
+  .home>.left{display:block;grid-row:2;padding:0}
+  .home .brief-box{padding:4px 12px}
+  .home>.right,.home .coverage-box{display:none}
+  .fold>summary{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;min-height:44px;padding:4px 0}
+  .fold[open]>summary{margin-bottom:8px;border-bottom:1px solid var(--line)}
+  .brief-box .boxh,.story-details>h3{display:none}
+  .feed-head h2{font-size:17px}
+  .feed-sort{min-height:38px}
+  .lead-story{padding-block:12px 16px}
+  .lead-story h1{font-size:clamp(23px,6vw,28px);overflow-wrap:anywhere}
+  .lead-story p{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .lead-story .bias{height:5px;gap:2px}.lead-story .seg{font-size:0;padding:0}
+  .lead-story .covtxt{display:none}
+  .row{grid-template-columns:minmax(0,1fr);gap:0;padding:12px 0}
+  .row h3{font-size:15.5px;overflow-wrap:anywhere}
+  .row-coverage{display:none}
+  .meta{gap:6px;font-size:12px}
+  .home .meta .bsbadge,.feed-story .meta .bsbadge,.feed-story .meta .bsgroup{display:none}
+  .story{gap:20px;padding:16px 0 40px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;overflow:visible;margin:14px 0}
+  .tab{padding:8px 2px;font-size:12px;min-height:44px;white-space:normal}
+  .cmp,.hl-cols{grid-template-columns:minmax(0,1fr)}
+  .pills{gap:5px;height:190px}.pill .ava{width:28px!important;height:28px!important}
+  .stats4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .summary li{font-size:14px}
+  .art{gap:8px;grid-template-columns:34px minmax(0,1fr);padding-block:12px}
+  .art>.ava{width:32px;height:32px}
+  .art a.t{font-size:15px;overflow-wrap:anywhere}
+  .art-extra,.art .text-note{display:none}
+  .art .chip{font-size:10.5px}
+  .fulltext summary{font-size:12.5px}
+  .fbtn{min-height:36px}
+  .bscols{grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:32px}
+  .stats4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stats4 .box{padding:12px;margin-top:0}
+  .sources-table thead{display:none}
+  .sources-table table,.sources-table tbody{display:block}
+  .sources-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 4px;gap:0 12px;border-bottom:1px solid var(--line)}
+  .sources-table td{display:block;text-align:left;border:0;padding:4px 0;overflow-wrap:anywhere}
+  .sources-table td:first-child{grid-column:1/-1;margin-bottom:4px}
+  .sources-table td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--mute)}
+  .sources-table td.source-extra{display:none}
+  h1{font-size:26px}.pagehead{padding-top:20px;gap:12px}footer{padding-block:14px 20px}
+}
+
+/* приложение (APK): нижние вкладки, статус связи, крупные зоны нажатия */
+.tabbar{display:none}
+html.app{scroll-padding-top:120px}
+html.app body{padding-bottom:calc(66px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+html.app .util,html.app #sform,html.app .hdr .right,html.app footer,html.app #tip{display:none!important}
+html.app .hdr{grid-template-columns:minmax(0,1fr) auto;height:56px;padding-block:0;gap:8px}
+html.app .hdr .logo{grid-column:1;grid-row:1;justify-self:start;font-size:22px}
+html.app .hdr .logo small{text-align:left;font-size:7.5px;margin-top:3px}
+html.app .hdr .right{grid-column:2;grid-row:1;align-items:center;gap:6px}
+@keyframes blink{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+html.app nav.topics .wrap{overflow-x:auto;scrollbar-width:none;gap:8px;min-height:50px;flex-wrap:nowrap}
+html.app nav.topics .wrap::-webkit-scrollbar{display:none}
+.tchip{flex:none;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html.app .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0 0;z-index:40;background:var(--bar);border-top:1px solid #2a2a2a;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:62px;font-size:11px;font-weight:600;color:#8d887f}
+.tabbar a svg{width:23px;height:23px}
+.tabbar a.on{color:#EDEAE3}.tabbar a.on svg{color:#D9C7A3}
+html.app .toast{left:16px;right:16px;bottom:78px;max-width:none;text-align:center}
+html.app .home{padding-top:12px}
+html.app .row{padding-block:13px}
+html.app .row .bias.thin{height:4px;margin-top:9px;max-width:220px}
+html.app .row-coverage{display:none}
+html.app .story{padding-top:10px}
+html.app .crumb{display:none}
+.backbtn{display:none}
+html.app .backbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding-right:12px;margin-left:-4px;font-size:14px;font-weight:600;color:var(--mute)}
+html.app .fbtn{min-height:38px}
+.page{padding:18px 0 30px;max-width:640px}
+.page h1{font-size:26px;margin-bottom:6px}
+.page>p{color:var(--mute);font-size:14px;margin-bottom:16px}
+.mi{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 2px;border-bottom:1px solid var(--line2);font-size:15.5px;font-weight:600;text-align:left}
+.mi small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}
+.mi:after{content:"›";font-size:22px;color:var(--dim);font-weight:400}
+.field{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:4px 0 6px}
+.input{width:100%;height:48px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:16px;outline:0}
+.input:focus{border-color:var(--sand)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.btns .btn{height:46px;justify-content:center;white-space:normal;text-align:center;line-height:1.2}
+.check{font-size:13.5px;line-height:1.45;min-height:20px;margin:10px 0 14px}
+.btn.wide{width:100%;height:50px;justify-content:center;font-size:15px}
+.check.ok{color:var(--f-high)}.check.fail{color:#d79b93}
+.findbar{position:sticky;top:57px;z-index:20;background:var(--bg);padding:12px 0 10px}
+.findbar .search{max-width:none;height:46px;border-radius:10px}
+.findbar input{font-size:16px}.findbar input:focus-visible{outline:0}.findbar .search:focus-within{border-color:var(--sand)}
+.chipset{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+</style>
+</head>
+<body>
+<div class="util"><div class="wrap">
+  <span id="u-date"></span><span id="u-upd" class="dim"></span><span class="sp"></span>
+  <a href="#mybias">Мой медиабаланс</a><a href="#method">Методология</a>
+  <button id="theme">Светлая тема</button>
+</div></div>
+<header class="top"><div class="wrap hdr">
+  <form class="search" id="sform" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" aria-label="Поиск темы" placeholder="Найти тему" autocomplete="off"></form>
+  <a href="#" class="logo">QAZNEWS<small>SPECTRUM</small></a>
+  <div class="right"><a class="btn out" href="#sources">Источники</a><button class="btn" id="refresh" hidden>Обновить</button></div>
+</div>
+<nav class="topics" aria-label="Навигация по новостям"><div class="wrap" id="topics"></div></nav>
+</header>
+<main id="app" class="wrap"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<nav class="tabbar" id="tabbar" aria-label="Разделы приложения">
+  <a href="#" data-tab="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg><span>Лента</span></a>
+  <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Поиск</span></a>
+  <a href="#blindspot" data-tab="blindspot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg><span>Слепые пятна</span></a>
+  <a href="#more" data-tab="more"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg><span>Ещё</span></a>
+</nav>
+<div id="tip"></div>
+
+<script>
+window.__DATA__ = null;
+</script>
+<script>
+{
+/* шкала слева направо: государственные → лояльные → нейтральные (Tengrinews) → независимые */
+const G = ["gov","loyal","neutral","independent"];
+const GS = {gov:"Гос.",loyal:"Лоял.",neutral:"Нейтр.",independent:"Незав."};
+const GDESC = {gov:"Левый край шкалы: государственные СМИ и официальные сайты.",loyal:"Частные СМИ, работающие в рамках официальной повестки.",neutral:"Центр шкалы: Tengrinews — нейтральная точка отсчёта.",independent:"Правый край шкалы: издания, которые критикуют власть и ищут альтернативные мнения."};
+const GROUP_NAMES = {gov:"Государственные",loyal:"Лояльные",neutral:"Нейтральные",independent:"Независимые"};
+/* «?» рядом с терминами: короткая подсказка по нажатию */
+const HINTS = {
+  blindspot: "Истории, которые активно освещает одна часть медиаполя и почти не замечает другая.",
+  scale: "Слева — государственные СМИ, в центре — нейтральные (Tengrinews), справа — независимые.",
+  hot: "История, о которой написало больше всего СМИ.",
+  field: "Доля главных историй, которые осветила каждая группа СМИ.",
+  compare: "Как разные группы СМИ подают одно и то же событие.",
+  tone: "Общая окраска подачи у этой группы: официальная, нейтральная, критическая…",
+  distribution: "Сколько СМИ каждой группы написали об истории.",
+  factuality: "Оценка редакции: насколько источник аккуратен с фактами.",
+  owners: "Кому принадлежат СМИ, написавшие об истории.",
+  timeline: "Как история распространялась: кто написал первым, когда подключились остальные группы СМИ.",
+  mybias: "Из каких групп СМИ складывались истории, которые вы открывали. Хранится только на этом устройстве.",
+  coverage: "Доля главных историй, которые подхватило СМИ.",
+  similar: "Заголовок почти совпадает с заголовком другого СМИ — вероятно, общий пресс-релиз.",
+};
+const qm = key => `<button class="qm" type="button" data-hint="${key}" aria-label="Что это?">?</button>`;
+/* Данные старого формата (без группы «нейтральные») дополняются нулями, чтобы интерфейс не ломался. */
+function normalizeData(d){
+  if (!d || !Array.isArray(d.stories)) return d;
+  d.groups = {...GROUP_NAMES, ...(d.groups||{})};
+  d.group_coverage = d.group_coverage || {};
+  G.forEach(g => { d.group_coverage[g] = d.group_coverage[g] || {active_outlets:0, missed:[], covered_pct:0}; });
+  d.stories.forEach(s => {
+    ["counts","percents"].forEach(k => { s[k] = s[k] || {}; G.forEach(g => { s[k][g] = s[k][g] || 0; }); });
+    s.sources_by_group = s.sources_by_group || {};
+    G.forEach(g => { s.sources_by_group[g] = s.sources_by_group[g] || []; });
+  });
+  return d;
+}
+const axis = () => `<div class="axis" aria-hidden="true"><span>← <b>государственные</b></span><span><b>нейтральные</b></span><span><b>независимые</b> →</span></div>`;
+const FACT = {high:"Высокая",medium:"Средняя",low:"Низкая"};
+const TZ = "Asia/Almaty";
+const APP = window.__APP__ || null;
+if (APP) document.documentElement.classList.add("app");
+const compact = matchMedia("(max-width:760px)");
+const hoverable = matchMedia("(hover:hover)");
+let feedSort = "popular", feedLimit = compact.matches ? 8 : 12;
+let feedStories = [], feedFeatured = false, searchQuery = null, searchRequest = 0;
+try { if (localStorage.getItem("qn_sort") === "date") feedSort = "date"; } catch {}
+const pageSize = () => compact.matches ? 8 : 12;
+let D = null, LIVE = false, SEARCH = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col = g => `var(--${g})`;
+const GN = g => (D && D.groups && D.groups[g]) || g;
+const initials = s => (s||"?").replace(/[«»".]/g," ").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const NOW = () => D && D.meta && D.meta.mode === "snapshot" ? new Date(D.meta.collected_at) : new Date();
+function ago(iso){ if(!iso) return ""; const m = Math.max(0, Math.round((NOW() - new Date(iso))/60000));
+  if (m < 60) return m + " мин назад"; const h = Math.round(m/60); if (h < 24) return h + " ч назад"; return Math.round(h/24) + " дн назад"; }
+const clock = iso => iso ? new Date(iso).toLocaleString("ru-RU",{timeZone:TZ,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
+const lag = m => m == null ? "" : m === 0 ? "первым" : m < 60 ? `+${m} мин` : `+${Math.floor(m/60)} ч${m%60?" "+(m%60)+" мин":""}`;
+const story = id => (SEARCH && SEARCH.stories.find(s=>s.id===id)) || D.stories.find(s => s.id === id);
+const srcBy = name => D.sources.find(s => s.name === name);
+
+/* tooltip */
+const tip = $("#tip");
+document.addEventListener("mousemove", e => { const t = hoverable.matches && e.target.closest("[data-tip]");
+  if (!t) { tip.classList.remove("on"); return; } tip.innerHTML = t.dataset.tip;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 16) + "px"; tip.classList.add("on"); });
+
+/* --- building blocks --- */
+function bias(s, thin){
+  return `<div class="bias ${thin?"thin":""}">${G.filter(g=>s.percents[g]>0).map(g =>
+    `<div class="seg" data-w="${s.percents[g]}" style="background:${col(g)}" data-tip="<b>${GN(g)}</b><br>${s.counts[g]} из ${s.sources_count} источников · ${s.percents[g]}%<br>${esc(s.sources_by_group[g].join(", "))}">${thin||s.percents[g]<14?"":GS[g]+" "+s.percents[g]+"%"}</div>`).join("")}</div>`;
+}
+const covtxt = s => `<div class="covtxt"><b>${s.lead.pct}% ${GN(s.lead.group).toLowerCase()}</b> · ${s.sources_count} источник${s.sources_count%10===1&&s.sources_count!==11?"":(s.sources_count%10>=2&&s.sources_count%10<=4&&(s.sources_count<10||s.sources_count>20)?"а":"ов")}</div>`;
+function animate(){ requestAnimationFrame(()=>setTimeout(()=>{ document.querySelectorAll(".seg[data-w]").forEach(x=>x.style.flexBasis=`calc(${x.dataset.w}% - 2px)`);
+  document.querySelectorAll("[data-h]").forEach(x=>x.style.height=x.dataset.h+"%"); },30)); }
+function ava(name, group, size){
+  const source = srcBy(name) || (SEARCH?.sources?.find(x=>x.name===name));
+  const dom = source && source.domain ? source.domain.split("/")[0] : "";
+  const fallback = name.trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const initials = (fallback.length > 1 ? fallback[0][0]+fallback[1][0] : (fallback[0]||"?").slice(0,2)).toUpperCase();
+  const img = /^[a-z0-9.-]+$/i.test(dom) ? `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=64" data-icon="https://${esc(dom)}/favicon.ico" alt="" loading="lazy">` : "";
+  return `<span class="ava" style="--c:${col(group)}${size?`;width:${size}px;height:${size}px`:""}" data-tip="${esc(name)} · ${GN(group)}">${esc(initials)}${img}</span>`;
+}
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!img.matches?.(".ava img")) return;
+  const backup = img.dataset.icon;
+  if (!backup) { img.remove(); return; }
+  delete img.dataset.icon;
+  img.src = backup;
+}, true);
+
+/* «[3]» в тексте ИИ → ссылка на публикацию №3 (нумерация — из промпта, хранится в ai.refs) */
+function cite(text, s){
+  const A = s.ai || {};
+  const byId = id => s.articles.find(a=>a.id===id);
+  return esc(text).replace(/\[(\d{1,3})\]/g, (m, n) => {
+    const a = A.refs ? byId(A.refs[n-1]) : s.articles[n-1];
+    return a ? `<a class="cite" href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.source)}: ${esc(a.title)}">[${n}]</a>` : "";
+  });
+}
+const aiReason = () => D.meta?.ai_status || D.meta?.ai_stopped || "";
+const aiNote = () => `<div class="ai-note">Сравнение по смыслу для этой истории ещё не готово. Ниже — автоматическое сравнение по текстам публикаций.</div>`;
+const bsBadge = g => `<span class="bsbadge" style="background:${col(g)}">◐ Слепое пятно: ${GN(g).toLowerCase()}</span>`;
+/* у истории может быть несколько слепых пятен: несколько групп почти не заметили её */
+const blind = s => s.blindspots || (s.blindspot ? [s.blindspot] : []);
+function bsBadges(s){
+  const b = blind(s);
+  if (b.length < 2) return b.length ? bsBadge(b[0]) : "";
+  return `<span class="bsgroup"><span class="bslabel">◐ Слепые пятна</span>${b.map(g=>`<span class="bsbadge" style="background:${col(g)}">${GN(g).toLowerCase()}</span>`).join("")}</span>`;
+}
+const ai = s => s.ai || null;
+/* в анонсе ссылки [n] на публикации не нужны: они ведут на источники только внутри истории */
+const lede = s => String(ai(s) && ai(s).summary && ai(s).summary[0] || (s.notes||[])[0] || "").replace(/\s*\[\d{1,3}\]/g, "").trim();
+
+/* --- feed --- */
+function ordered(stories, order=feedSort){
+  const date = (a,b) => (Date.parse(b.updated)||0) - (Date.parse(a.updated)||0);
+  return [...stories].sort((a,b) => order === "date" ? date(a,b) :
+    b.sources_count-a.sources_count || b.articles_count-a.articles_count || date(a,b));
+}
+function sortControl(){
+  return `<select class="feed-sort" id="feed-sort" aria-label="Сортировка историй">
+    <option value="popular" ${feedSort==="popular"?"selected":""}>По популярности</option>
+    <option value="date" ${feedSort==="date"?"selected":""}>По дате</option>
+  </select>`;
+}
+const storyHref = s => "#story/" + encodeURIComponent(s.id);
+function feedRow(s){
+  return `<article class="row feed-story"><div>
+    <div class="meta"><span>${esc(s.topic)}</span>·<span>${ago(s.updated)}</span>·<span>${s.sources_count} СМИ</span>${bsBadges(s)}</div>
+    <h3><a href="${storyHref(s)}">${esc(s.title)}</a></h3>${APP?bias(s,true):""}
+  </div><div class="row-coverage">${bias(s,true)}${covtxt(s)}</div></article>`;
+}
+function leadStory(s){
+  return `<article class="lead-story">
+    <div class="meta"><span class="hot"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M13.7 2c.9 4.6-2.7 5.7-2.7 8.1 0 1.1.6 1.8 1.5 2.2 1.3-.7 2.2-2 2.3-3.6 2.4 2 4.1 4.1 4.1 6.7A7 7 0 1 1 5 15.5c0-4.2 2.5-6.5 4.9-8.4-.4 2.2-.1 3.5.2 4C10.2 7.6 11.8 5.8 13.7 2Z"/></svg>Горячая тема</span>${qm("hot")}
+    <span class="hot-info">${s.sources_count} СМИ</span></div>
+    <h1><a href="${storyHref(s)}">${esc(s.title)}</a></h1>
+    ${lede(s)?`<p>${esc(lede(s))}</p>`:""}
+    ${bias(s)}${covtxt(s)}
+  </article>`;
+}
+function feedRows(list, featured=false){
+  const visible = list.slice(0, feedLimit);
+  const lead = featured && feedSort === "popular" ? visible.shift() : null;
+  return `${lead?leadStory(lead):""}${visible.map(feedRow).join("")}
+    ${list.length > feedLimit ? '<button class="btn out feed-more" id="feed-more">Показать ещё</button>' : ""}`;
+}
+
+function home(filter){
+  feedStories = filter ? D.stories.filter(s=>s.topic===filter) : D.stories;
+  feedFeatured = true;
+  const bss = D.stories.filter(s => blind(s).length).slice(0,6);
+  const top = Math.min(30, D.stories.length);
+  const br = D.briefing;
+  return `<div class="home view">
+  <aside class="left">
+    <div class="box brief-box"><details class="fold" ${compact.matches?"":"open"}><summary>Сводка дня <i class="chevron"></i></summary>
+      <div class="boxh"><h3>Сводка дня</h3></div>
+      <ul class="brief">${br ? br.bullets.map(b=>`<li>${esc(b)}</li>`).join("") :
+        `<li>${D.meta.articles} публикаций · ${D.meta.stories} историй</li>
+         <li>Чаще первым сообщало СМИ <b>${esc(leader())}</b></li>
+         <li>Слепые пятна · ${D.stories.filter(s=>blind(s).length).length}</li>`}</ul>
+      ${br?.pattern?`<p class="mute" style="font-size:13px;margin-top:10px">${esc(br.pattern)}</p>`:""}
+    </details></div>
+    <div class="box coverage-box"><div class="boxh"><h3>Медиаполе${qm("field")}</h3><span class="dim" style="font-size:12px">${top} историй</span></div>
+      ${G.map(g=>{const c=D.group_coverage[g]; return `<div class="gcov"><span>${GN(g)}</span><div class="track"><i style="width:${c.covered_pct}%;background:${col(g)}"></i></div><b>${c.active_outlets?c.covered_pct+"%":"—"}</b></div>`}).join("")}
+      <a href="#sources" class="mute" style="font-size:12.5px;display:block;margin-top:12px">Статистика по СМИ →</a>
+    </div>
+  </aside>
+  <section class="feed-main">
+    <div class="feed-head"><h2>${filter?esc(filter):"Главные новости"}</h2>${sortControl()}</div>
+    <div id="feed-results">${feedStories.length ? feedRows(ordered(feedStories),true) : '<p class="empty">В этом разделе пока нет историй.</p>'}</div>
+  </section>
+  <aside class="right">
+    <div class="box"><div class="boxh"><h3>Слепые пятна${qm("blindspot")}</h3><a href="#blindspot" class="mute" style="font-size:13px">Все →</a></div>
+      ${bss.length?bss.map(s=>`<div class="bs-mini">${bsBadges(s)}<h4><a href="${storyHref(s)}">${esc(s.title)}</a></h4>${bias(s,true)}${covtxt(s)}</div>`).join(""):`<p class="mute" style="padding:10px 0">Сейчас слепых пятен нет.</p>`}
+    </div>
+    <div class="box"><h3 style="margin-bottom:8px">Шкала СМИ${qm("scale")}</h3>
+      ${G.map(g=>`<div style="display:flex;gap:9px;align-items:center;padding:5px 0;font-size:13.5px"><i class="dot" style="background:${col(g)}"></i><b>${GN(g)}</b></div>`).join("")}
+    </div>
+  </aside></div>`;
+}
+function leader(){ const s = [...D.sources].sort((a,b)=>b.stats.first_count-a.stats.first_count)[0]; return s ? `${s.name} (${s.stats.first_count})` : "—"; }
+
+/* --- хронология истории, как лента статуса: первое сообщение → подключение групп → пик → последнее обновление --- */
+const JOINED = {gov:"Подключились государственные СМИ", loyal:"Подхватили лояльные СМИ", neutral:"Написал нейтральный Tengrinews", independent:"Подключились независимые СМИ"};
+function storyTimeline(s){
+  const tl = (s.timeline || []).filter(t => G.includes(t.group));
+  if (!tl.length) return "";
+  const events = [{label:"Первое сообщение", group:tl[0].group, text:`${tl[0].source} · ${GN(tl[0].group).toLowerCase()}`, at:tl[0].published}];
+  const seen = new Set([tl[0].group]);
+  for (const t of tl) {
+    if (seen.has(t.group)) continue;
+    seen.add(t.group);
+    events.push({label:JOINED[t.group], group:t.group, text:`${t.source} · ${lag(t.lag_min)}`, at:t.published});
+  }
+  const hours = new Map();
+  s.articles.forEach(a => { const h = (a.published||"").slice(0,13); if (h) hours.set(h, (hours.get(h)||0) + 1); });
+  const [peakHour, peakCount] = [...hours.entries()].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]))[0] || [];
+  if (peakCount >= 3) events.push({label:"Пик освещения", group:s.lead.group, text:`${peakCount} публикаций за час`, at:peakHour + ":00:00Z"});
+  const last = [...s.articles].sort((a,b)=>(a.published||"").localeCompare(b.published||"")).at(-1);
+  if (last && last.published && last.published !== tl[0].published)
+    events.push({label:"Последнее обновление", group:last.group, text:last.source, at:last.published, now:true});
+  events.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at) || (a.now?1:0)-(b.now?1:0));
+  return `<ol class="stl">${events.map(e=>`<li class="${e.now?"now":""}" style="--c:${col(e.group)}"><b>${esc(e.label)}</b><p>${esc(e.text)}</p><time>${clock(e.at)}</time></li>`).join("")}</ol>`;
+}
+
+/* --- story --- */
+function storyView(id, tab="summary", filter="all", sort="asc"){
+  const s = story(id); if (!s) return `<div class="empty">История не найдена.</div>`;
+  remember(s);
+  const A = ai(s), dupIds = new Set(s.duplicates.flat());
+  let arts = s.articles.filter(a => filter==="all" || a.group===filter);
+  if (sort==="desc") arts = [...arts].reverse();
+  const maxc = Math.max(1, ...G.map(g=>s.sources_by_group[g].length));
+  const related = D.stories.filter(x => x.topic===s.topic && x.id!==s.id).slice(0,4);
+  const fact = ["high","medium","low"].map(k=>[k, s.factuality[k]||0]);
+  const own = Object.entries(s.ownership).sort((a,b)=>b[1]-a[1]);
+  const insightSources = x => {
+    const matches = x.source_ids ? x.source_ids.map(id=>s.articles.findIndex(a=>a.id===id)+1) : x.source_numbers;
+    return [...new Set(matches||[])].filter(n=>n>=1&&n<=s.articles.length)
+      .map(n=>`<a href="${esc(s.articles[n-1].url)}" target="_blank" rel="noopener">[${n}]</a>`).join(" ");
+  };
+  const tabs = [["summary","Сводка"],["compare","Сравнение освещения"],["headlines","Заголовки"]];
+  let body = "";
+  if (tab === "summary") {
+    const points = A?.summary || [];
+    body = `${points.length?`<ul class="summary">${points.map(x=>`<li>${cite(x,s)}</li>`).join("")}</ul>`:""}
+      ${A?.insights?.length?`<div class="sec" style="margin:18px 0 4px">Выводы по источникам</div><ul class="notes">${A.insights.map(x=>`<li><b>${esc(x.kind)}</b> · ${esc(x.text)} <span class="dim">${insightSources(x)}</span></li>`).join("")}</ul>`:""}
+      ${points.length?'<div class="sec" style="margin:18px 0 4px">Что показывают данные</div>':""}
+      <ul class="notes">${s.notes.map(n=>`<li>${esc(n)}</li>`).join("")}${A?.reader_tip?`<li>${esc(A.reader_tip)}</li>`:""}</ul>`;
+  } else if (tab === "compare") {
+    const fields = [["Общее у всех", A?.common_ground], ["Расхождения", A?.differences]];
+    const angles = s.angles || {};
+    /* одна сторона за раз: свайп или вкладки; первой открыт центр шкалы */
+    const pane = g => {
+      const v = A?.views?.[g], an = angles[g], count = s.counts[g];
+      let inner;
+      if (v) {
+        inner = `${v.framing?`<p class="pane-lead">${cite(v.framing,s)}</p>`:""}${v.emphasis?.length?`<ul>${v.emphasis.slice(0,3).map(e=>`<li>${cite(e,s)}</li>`).join("")}</ul>`:""}`;
+      } else if (an) {
+        const art = id => s.articles.find(a=>a.id===id);
+        inner = `<p class="pane-lead">«${esc(an.headline)}»</p>
+          ${an.terms?.length?`<div class="lbl">Чаще, чем у других</div><div class="terms">${an.terms.slice(0,4).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
+          ${an.numbers?.length?`<div class="lbl">Только у них</div><ul>${an.numbers.slice(0,3).map(n=>{const a=art(n.article); return `<li>${a?`<a class="cite" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(n.text)}</a>`:esc(n.text)}</li>`;}).join("")}</ul>`:""}`;
+      } else inner = "";
+      return `<section class="pane" data-g="${g}" style="--c:${col(g)}"><h4><i class="dot" style="background:${col(g)}"></i>${GN(g)} · ${count} СМИ${v?.tone?`<span class="tone ${esc(v.tone)}">${esc(v.tone)}</span>`:""}</h4>${inner}</section>`;
+    };
+    const present = G.filter(g=>s.counts[g]);
+    const extra = fields.filter(([,values])=>values?.length).map(([label,values])=>
+        `<h4>${label}</h4><ul>${values.map(value=>`<li>${cite(value,s)}</li>`).join("")}</ul>`).join("") +
+      (A?.missing?.length?`<h4>Что упускают</h4><ul>${A.missing.map(x=>`<li><b style="color:${col(x.group)}">${GN(x.group)}</b> · ${esc(x.what)}</li>`).join("")}</ul>`:"");
+    body = `<div class="sides" role="tablist">${present.map(g=>`<button class="side-tab" role="tab" data-side="${g}"><i class="dot" style="background:${col(g)}"></i>${GS[g]}</button>`).join("")}${qm("compare")}</div>
+      <div class="cmp panes">${present.map(pane).join("")}</div>
+      ${extra?`<details class="lst more-cmp"><summary>Общее и расхождения <i class="chevron"></i></summary>${extra}</details>`:""}`;
+  } else {
+    body = `<div class="hl-cols">${G.filter(g=>s.counts[g]).map(g=>`<div class="col" style="--c:${col(g)}"><h4><i class="dot" style="background:${col(g)}"></i>${GN(g)}</h4>
+      ${s.articles.filter(a=>a.group===g).map(a=>{ const t=A?.headline_tags?.[a.id]; let h=esc(a.title);
+        (t?.loaded||[]).forEach(w=>{ if(w) h=h.split(esc(w)).join(`<mark>${esc(w)}</mark>`); });
+        return `<div class="hl"><a href="${esc(a.url)}" target="_blank" rel="noopener">${h}</a><small>${esc(a.source)}${t?` · <span class="frame ${esc(t.frame)}">${esc(t.frame)}</span>`:""}</small></div>`; }).join("")}</div>`).join("")}</div>`;
+  }
+  return `<div class="story view"><div>
+    <button class="backbtn" data-act="back" aria-label="Назад">‹ Назад</button>
+    <div class="crumb"><a href="#">Главная</a>›<a href="#topic/${encodeURIComponent(s.topic)}">${esc(s.topic)}</a>›<span>Опубликовано ${ago(s.first_published)} · обновлено ${ago(s.updated)}</span></div>
+    <h1>${esc(s.title)}</h1>
+    ${blind(s).length?`<div style="margin-bottom:12px">${bsBadges(s)}</div>`:""}
+    ${bias(s)}${axis()}${covtxt(s)}
+    <div class="tabs">${tabs.map(([k,n])=>`<button class="tab ${tab===k?"on":""}" onclick="go('#story/${id}/${k}')">${n}</button>`).join("")}</div>
+    ${body}
+    <h2 style="margin:34px 0 14px;display:flex;align-items:center">Хронология${qm("timeline")}</h2>
+    ${storyTimeline(s)}
+    <div class="boxh" style="margin-top:34px"><h2>${s.articles_count} публикаци${s.articles_count%10===1&&s.articles_count!==11?"я":(s.articles_count%10>=2&&s.articles_count%10<=4&&(s.articles_count<10||s.articles_count>20))?"и":"й"}</h2>
+      <button class="fbtn" onclick="go('#story/${id}/${tab}/${filter}/${sort==="asc"?"desc":"asc"}')">${sort==="asc"?"Сначала ранние":"Сначала поздние"}</button></div>
+    <div class="filters"><button class="fbtn ${filter==="all"?"on":""}" onclick="go('#story/${id}/${tab}/all/${sort}')">Все · ${s.articles_count}</button>
+      ${G.filter(g=>s.counts[g]).map(g=>`<button class="fbtn ${filter===g?"on":""}" onclick="go('#story/${id}/${tab}/${g}/${sort}')"><i class="dot" style="background:${col(g)}"></i>${GN(g)} · ${s.articles.filter(a=>a.group===g).length}</button>`).join("")}</div>
+    ${arts.length?arts.map(a=>{ const t=A?.headline_tags?.[a.id]; const ft=a.fulltext||{};
+      const body=ft.status==="available"&&ft.text
+        ?`<details class="fulltext"><summary>${ft.truncated?"Фрагмент статьи":"Доступный текст статьи"} (${ft.chars||ft.text.length} знаков)</summary>${esc(ft.text)}</details>`
+        :`<div class="text-note">Полный текст: ${esc(ft.reason||"не получен")} · <a href="${esc(a.url)}" target="_blank" rel="noopener">оригинал</a></div>`;
+      return `<div class="art">${ava(a.source,a.group)}<div>
+        <div class="meta"><b style="color:var(--ink)">${esc(a.source)}</b><span class="chip"><i class="dot" style="background:${col(a.group)}"></i>${GN(a.group)}</span>
+          <span class="art-extra" data-tip="Достоверность источника (оценка редакции)">Достоверность: ${FACT[a.factuality]}</span><span class="art-extra">${esc(a.ownership)}</span></div>
+        <a class="t" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>
+        <div class="meta"><span>${clock(a.published)}</span><span class="dim art-extra">через ${esc(a.via)}</span>${t?`<span class="frame ${esc(t.frame)}">${esc(t.frame)} подача</span>`:""}${dupIds.has(a.id)?`<span class="frame">похожий заголовок${qm("similar")}</span>`:""}</div>
+        ${body}
+      </div></div>`;}).join(""):`<div class="empty">Эта группа СМИ не освещала историю.</div>`}
+  </div>
+  <aside><details class="fold" ${compact.matches?"":"open"}><summary>Детали освещения <i class="chevron"></i></summary>
+    <div class="box story-details"><h3 style="margin-bottom:6px">Детали освещения</h3><div class="kv">
+      <span>Всего источников</span><span>${s.sources_count}</span>
+      ${G.map(g=>`<span>${GN(g)}</span><span>${s.counts[g]}</span>`).join("")}
+      <span>Первым опубликовал</span><span>${esc(s.timeline[0]&&s.timeline[0].source||"—")}</span>
+      <span>Последнее обновление</span><span>${ago(s.updated)}</span></div></div>
+    <div class="box"><div class="boxh"><h3>Распределение${qm("distribution")}</h3><span class="mute" style="font-size:12.5px">${s.lead.pct}% — ${GN(s.lead.group).toLowerCase()}</span></div>
+      <div class="pills">${G.map(g=>`<div class="pill"><div class="fill" style="background:${col(g)};height:0" data-h="${100*s.sources_by_group[g].length/maxc}"></div>${s.sources_by_group[g].slice(0,4).map(n=>ava(n,g,34)).join("")}${s.sources_by_group[g].length>4?`<span class="ava" style="--c:#555;width:34px;height:34px">+${s.sources_by_group[g].length-4}</span>`:""}</div>`).join("")}</div>
+      <div class="pill-l">${G.map(g=>`<span>${GS[g]}</span>`).join("")}</div>
+      <div style="margin-top:12px">${bias(s)}</div></div>
+    <div class="box"><h3 style="margin-bottom:10px">Достоверность источников${qm("factuality")}</h3>
+      <div class="bias thin" style="height:10px">${fact.filter(f=>f[1]).map(([k,n])=>`<div class="seg" data-w="${100*n/s.sources_count}" style="background:var(--f-${k})" data-tip="${FACT[k]}: ${n}"></div>`).join("")}</div>
+      <div class="meta" style="margin-top:8px">${fact.map(([k,n])=>`<span><i class="dot" style="background:var(--f-${k})"></i> ${FACT[k]} ${n}</span>`).join("")}</div></div>
+    <div class="box"><h3 style="margin-bottom:10px">Владельцы${qm("owners")}</h3>
+      ${own.map(([k,n])=>`<div class="gcov" style="grid-template-columns:1fr 70px 24px"><span>${esc(k)}</span><div class="track"><i style="width:${100*n/s.sources_count}%;background:var(--mute)"></i></div><b>${n}</b></div>`).join("")}</div>
+    ${related.length?`<div class="box"><h3 style="margin-bottom:6px">Похожие истории</h3>${related.map(r=>`<div class="bs-mini" onclick="go('#story/${r.id}')"><h4>${esc(r.title)}</h4>${bias(r,true)}</div>`).join("")}</div>`:""}
+  </details></aside></div>`;
+}
+
+/* --- blindspot feed --- */
+function blindspots(only){
+  const all = G.filter(g => g === "gov" || g === "independent" || D.stories.some(s => blind(s).includes(g)));
+  const cols = G.includes(only) ? [only] : all;
+  const count = g => D.stories.filter(s => blind(s).includes(g)).length;
+  const chips = `<div class="chipset" style="margin:0 0 14px">${[["", "Все"], ...all.map(g=>[g, `${GS[g]} ${count(g)}`])].map(([g, t]) =>
+    `<a class="tchip ${(only||"")===g?"on":""}" href="#blindspot${g?"/"+g:""}">${t}</a>`).join("")}</div>`;
+  const card = s => `<div class="bscard" onclick="go('#story/${s.id}')"><div class="meta">${bsBadges(s)}<span>${s.sources_count} источников</span></div><h3>${esc(s.title)}</h3>
+    ${G.filter(g=>D.group_coverage[g].active_outlets).map(g=>`<div class="bsrow"><span>${GN(g)}</span><div class="track"><i style="width:${s.percents[g]}%;background:${col(g)}"></i></div><b>${s.percents[g]}%</b></div>`).join("")}</div>`;
+  return `<div class="view"><div class="pagehead"><div><h1>Слепые пятна${qm("blindspot")}</h1></div></div>${chips}
+  <div class="bscols">${cols.map(g=>{ const list=D.stories.filter(s=>blind(s).includes(g));
+    return `<div><h2 style="margin-bottom:4px">Не заметили: ${GN(g).toLowerCase()}</h2>
+    ${list.length?list.map(card).join(""):`<p class="mute" style="padding:16px 0">Нет историй.</p>`}</div>`;}).join("")}</div></div>`;
+}
+
+/* --- sources & media field --- */
+function sources(){
+  const rows = [...D.sources].sort((a,b)=>G.indexOf(a.group)-G.indexOf(b.group)||b.stats.coverage_pct-a.stats.coverage_pct);
+  return `<div class="view"><div class="pagehead"><div><h1>Источники и медиаполе${qm("field")}</h1></div></div>
+  <div class="stats4">${G.map(g=>{const c=D.group_coverage[g]; return `<div class="box" style="border-top:4px solid ${col(g)}"><div class="sec">${GN(g)}</div><div class="big">${c.active_outlets?c.covered_pct+"%":"—"}</div><div class="mute" style="font-size:12.5px">${c.active_outlets?`пропустили ${c.missed.length}`:"нет данных"}</div></div>`}).join("")}</div>
+  <div class="box sources-table" style="padding:4px 8px;overflow-x:auto;margin-bottom:32px"><table><thead><tr><th>Источник</th><th>Группа</th><th>Достоверность</th><th>Владелец</th><th class="n">Статей</th><th class="n">Охват главных${qm("coverage")}</th><th class="n">Первым</th><th class="n">Медианная задержка</th><th>Сбор</th></tr></thead><tbody>
+  ${rows.map(s=>{const st=s.stats; const ok=st.articles>0; return `<tr><td><div style="display:flex;gap:10px;align-items:center">${ava(s.name,s.group,30)}<div><b>${esc(s.name)}</b><div class="dim" style="font-size:12px">${esc(s.domain)}</div></div></div></td>
+    <td><span class="chip"><i class="dot" style="background:${col(s.group)}"></i>${GN(s.group)}</span></td><td data-label="Достоверность">${FACT[s.factuality]}</td><td class="mute source-extra">${esc(s.owner)}</td>
+    <td class="n" data-label="Публикаций">${st.articles}</td><td class="n" data-label="Охват главных">${ok?st.coverage_pct+"%":"—"}</td><td class="n source-extra">${st.first_count||"—"}</td><td class="n source-extra">${st.median_lag_min!=null?lag(st.median_lag_min).replace("первым","0"):"—"}</td>
+    <td class="source-extra">${ok?`<span class="mute">✓ ${esc((st.status.methods||[]).join(", "))}</span>`:`<span class="dim" data-tip="${esc((st.status.errors||[]).join("; ")||"нет публикаций за период")}">нет данных</span>`}</td></tr>`}).join("")}
+  </tbody></table></div></div>`;
+}
+
+/* --- my news bias (localStorage) --- */
+function hist(){ try { return JSON.parse(localStorage.getItem("qn_hist")||"[]"); } catch { return []; } }
+function remember(s){ try { const h = hist().filter(x=>x.id!==s.id); h.unshift({id:s.id,title:s.title,counts:s.counts,blindspots:blind(s),at:Date.now()}); localStorage.setItem("qn_hist", JSON.stringify(h.slice(0,200))); } catch {} }
+function mybias(){
+  const h = hist(); const tot = {gov:0,loyal:0,neutral:0,independent:0};
+  h.forEach(x=>G.forEach(g=>tot[g]+=x.counts[g]||0)); const sum = G.reduce((a,g)=>a+tot[g],0)||1;
+  const pct = {}; G.forEach(g=>pct[g]=Math.round(100*tot[g]/sum)); const lead = G.reduce((a,g)=>pct[g]>pct[a]?g:a,"gov");
+  const miss = D.stories.filter(s=>blind(s).length && !h.find(x=>x.id===s.id)).slice(0,5);
+  return `<div class="view" style="max-width:860px;padding-bottom:60px"><div class="pagehead"><div><h1>Мой медиабаланс${qm("mybias")}</h1></div>${h.length?`<button class="btn out" onclick="localStorage.removeItem('qn_hist');go('#mybias')">Очистить</button>`:""}</div>
+  ${h.length?`<div class="box"><div class="boxh"><h3>Прочитано историй: ${h.length}</h3><span class="mute" style="font-size:13px">Преобладают: ${GN(lead).toLowerCase()} (${pct[lead]}%)</span></div>
+    <div class="bias" style="height:28px">${G.filter(g=>pct[g]).map(g=>`<div class="seg" data-w="${pct[g]}" style="background:${col(g)}">${GS[g]} ${pct[g]}%</div>`).join("")}</div></div>
+    <div class="box"><h3 style="margin-bottom:6px">Вы могли пропустить${qm("blindspot")}</h3>
+    ${miss.length?miss.map(s=>`<div class="bs-mini" onclick="go('#story/${s.id}')">${bsBadges(s)}<h4>${esc(s.title)}</h4></div>`).join(""):`<p class="mute" style="padding:10px 0">Вы посмотрели все слепые пятна.</p>`}</div>
+    <div class="box"><h3 style="margin-bottom:6px">История</h3>${h.slice(0,15).map(x=>`<div class="bs-mini" onclick="go('#story/${x.id}')"><h4>${esc(x.title)}</h4></div>`).join("")}</div>`
+  :`<div class="empty">Пока пусто</div>`}</div>`;
+}
+
+/* --- methodology --- */
+function method(){
+  const p = D.meta.params||{};
+  return `<div class="view method" style="padding:30px 0 70px"><h1>Методология</h1>
+  <h2>Шкала СМИ</h2><p>СМИ расположены по отношению к власти: слева — государственные, в центре — нейтральная точка отсчёта (Tengrinews), справа — независимые. Группа присваивается изданию, а не отдельной статье.</p><ul>${G.map(g=>`<li><b style="color:${col(g)}">${GN(g)}</b> — ${GDESC[g]}</li>`).join("")}</ul>
+  <h2>Сбор данных</h2><ul><li>Google News RSS по каждому домену (<code>site:домен</code>) — заголовок, время, источник.</li><li>Прямые RSS-ленты сайтов (например, Tengrinews).</li><li>Публичный текст статьи — только когда он разрешён <code>robots.txt</code>, без обхода подписки и с ограничением частоты; иначе показывается ссылка на оригинал.</li><li>Поиск темы: те же запросы с ключевыми словами по всем СМИ сразу.</li></ul>
+  <h2>Истории</h2><p>Публикации объединяются в историю алгоритмом: TF-IDF по заголовкам (лёгкий стемминг русского), косинусная близость к центру истории ≥ ${p.JOIN_T}, окно 48 часов, слияние близких историй (≥ ${p.MERGE_T} или общее ключевое имя/название). В ленту попадают истории, о которых написали не меньше ${p.MIN_SOURCES} разных СМИ.</p>
+  <h2>Распределение (полоса)</h2><p>Доля СМИ каждой группы среди всех СМИ, написавших об истории (каждое СМИ считается один раз). Сумма — ровно 100%.</p>
+  <h2>Слепое пятно</h2><p>История — слепое пятно для группы, если: о ней написали ≥ 4 СМИ; от группы — не больше 1 источника и ≤ 10% охвата; противоположная часть медиаполя даёт ≥ 33%; источники низкой достоверности — не больше 35%; в группе есть хотя бы 2 активных СМИ в выборке.</p>
+  <h2>Сравнение освещения</h2><p>ИИ получает публикации, сгруппированные по шкале, с равной долей текста на каждую группу. Он отмечает проверенные факты, подачу и тон каждой группы, детали, которые есть только у неё, и расхождения. Каждое утверждение ссылается на номер публикации [n], ссылку можно открыть. Если ИИ-ответа нет, показывается автоматическое сравнение: типичный заголовок группы, слова, которые она употребляет чаще других, и цифры, которые встречаются только у неё.</p>
+  <h2>Достоверность и владельцы</h2><p>Достоверность (высокая/средняя/низкая) и категория владельца (государство, частное, иностранное гос. финансирование, не установлен) — оценки редакции.</p>
+  <h2>Ограничения</h2><ul><li>Охват — только СМИ из справочника. «Не освещали» означает «нет в собранных данных».</li><li>Google News индексирует не все сайты; часть СМИ подключена через RSS.</li><li>Не для каждой статьи доступен публичный полный текст: ограничения издателя, подписка и robots.txt всегда имеют приоритет.</li></ul>
+  <p class="mute" style="margin-top:24px">Данные: ${D.meta.mode==="snapshot"?"снимок":"сбор"} ${clock(D.meta.collected_at)} · ${D.meta.articles} публикаций · ${D.meta.active_sources} СМИ</p></div>`;
+}
+
+/* --- search --- */
+function searchResults(q){
+  feedStories = SEARCH.stories;
+  feedFeatured = false;
+  $("#app").innerHTML = `<div class="view" style="padding-bottom:40px">
+    <div class="pagehead"><div><h1>Поиск</h1><p>«${esc(q)}» · ${feedStories.length} историй</p></div>${sortControl()}</div>
+    <div id="feed-results">${feedStories.length?feedRows(ordered(feedStories)):'<p class="empty">Ничего не найдено.</p>'}</div></div>`;
+  animate();
+}
+async function doSearch(q){
+  const request = ++searchRequest;
+  if (SEARCH && searchQuery === q){
+    searchResults(q);
+    return;
+  }
+  $("#app").innerHTML = `<p class="empty" role="status">Ищем «${esc(q)}»…</p>`;
+  let result;
+  if (LIVE) {
+    try {
+      const response = await fetch("api/search?q="+encodeURIComponent(q));
+      result = await response.json();
+      if (!response.ok || !Array.isArray(result.stories)) throw new Error();
+    } catch {
+      if (request === searchRequest) $("#app").innerHTML = '<p class="empty">Поиск временно недоступен.</p>';
+      return;
+    }
+  } else {
+    result = {stories: localSearch(q)};
+  }
+  if (request !== searchRequest) return;
+  SEARCH = result;
+  searchQuery = q;
+  searchResults(q);
+}
+
+/* локальный поиск по сохранённой ленте: все слова запроса, заголовки важнее */
+function localSearch(q){
+  const terms = q.toLowerCase().replace(/ё/g,"е").split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  const norm = text => String(text||"").toLowerCase().replace(/ё/g,"е");
+  return D.stories.map(s => {
+    const title = norm(s.title), topic = norm(s.topic);
+    const body = norm([...(s.ai?.summary||[]), ...s.articles.map(a=>a.title+" "+a.source)].join(" "));
+    if (!terms.every(t => title.includes(t) || topic.includes(t) || body.includes(t))) return null;
+    return {s, score: terms.reduce((n,t)=>n + (title.includes(t)?3:0) + (topic.includes(t)?2:0), 0)};
+  }).filter(Boolean).sort((a,b)=>b.score-a.score).map(x=>x.s);
+}
+
+/* --- экраны приложения (APK) --- */
+const recent = () => { try { return JSON.parse(localStorage.getItem("qn_recent")||"[]"); } catch { return []; } };
+function rememberQuery(q){ try { localStorage.setItem("qn_recent", JSON.stringify([q, ...recent().filter(x=>x!==q)].slice(0,8))); } catch {} }
+function topicList(){
+  const counts = new Map();
+  D.stories.forEach(s=>counts.set(s.topic, (counts.get(s.topic)||0)+1));
+  return [...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a));
+}
+function findResults(q){
+  const box = $("#find-body");
+  if (!box) return;
+  if (!q) {
+    const r = recent();
+    box.innerHTML = `${r.length?`<div class="sec">Недавние запросы</div><div class="chipset">${r.map(x=>`<a class="tchip" href="#search/${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>`:""}
+      <div class="sec">Разделы</div><div class="chipset">${topicList().map(t=>`<a class="tchip" href="#topic/${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>`;
+    feedStories = [];
+    return;
+  }
+  feedStories = localSearch(q);
+  feedFeatured = false;
+  feedLimit = pageSize();
+  box.innerHTML = `<div class="feed-head"><h2>${feedStories.length?`Найдено историй: ${feedStories.length}`:"Ничего не найдено"}</h2>${feedStories.length?sortControl():""}</div>
+    <div id="feed-results">${feedStories.length?feedRows(ordered(feedStories)):'<p class="empty">Ничего не найдено</p>'}</div>`;
+  animate();
+}
+function findView(q=""){
+  return `<div class="view"><form class="findbar" id="fform" role="search"><div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="fq" type="search" enterkeyhint="search" autocomplete="off" aria-label="Поиск по ленте" placeholder="Тема, слово или СМИ" value="${esc(q)}"></div></form>
+    <div id="find-body"></div></div>`;
+}
+function moreView(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  return `<div class="view page"><h1>Ещё</h1>
+    <a class="mi" href="#mybias"><span>Мой медиабаланс</span></a>
+    <a class="mi" href="#sources"><span>Источники и медиаполе</span></a>
+    <a class="mi" href="#method"><span>Методология</span></a>
+    <button class="mi" data-act="theme"><span>${dark?"Светлая тема":"Тёмная тема"}</span></button>
+    <a class="mi" href="#settings"><span>Сервер</span></a></div>`;
+}
+function settingsView(){
+  return `<div class="view page"><h1>Сервер</h1>
+    <form id="srvform"><input class="input" id="srv" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://192.168.1.10:8000" aria-label="Адрес сервера" value="${esc(serverUrl())}"></form>
+    <div class="btns"><button class="btn" data-act="check">Подключить</button><button class="btn out" data-act="find">Найти</button></div>
+    <div class="check" id="check" role="status"></div></div>`;
+}
+
+/* --- связь с сервером, кеш ленты --- */
+const SYNC = {state:"idle", source:"snapshot", lastTry:0, lastOk:0, error:"", health:null, lastFind:0, progress:"", lastError:null, findToken:0};
+const AUTO_MS = 5 * 60 * 1000;   /* как часто приложение спрашивает ноутбук о свежей ленте */
+/* Адреса телефона. Android отдаёт их заново при каждом поиске (QazNative.net), поэтому после смены Wi‑Fi
+   поиск идёт уже по новой сети. Источники: ni — сетевые интерфейсы, cm — ConnectivityManager,
+   wip/gw — DHCP Wi‑Fi (адрес телефона и шлюза; у хот-спота ноутбука шлюз и есть ноутбук). */
+const validIP = ip => /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) && ip.split(".").every(n => +n < 256) && !/^(127|169\.254|0)\./.test(ip) && !/\.(0|255)$/.test(ip);
+const intToIP = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255].join(".");
+function phoneNet(){
+  let raw = "";
+  if (typeof window.QazNative?.net === "function") { try { raw = String(window.QazNative.net()); } catch (error) { raw = "jserr:" + error.message; } }
+  const wifi = [], other = [], gws = [], errors = [];
+  for (const part of raw.split(",")) {
+    const k = part.slice(0, part.indexOf(":")), v = part.slice(part.indexOf(":") + 1).trim();
+    if (k === "wip" || k === "gw") { const ip = intToIP(+v >>> 0); if (+v && validIP(ip)) (k === "wip" ? wifi : gws).push(ip); }
+    else if ((k === "ni" || k === "cm") && validIP(v)) other.push(v);
+    else if (k.endsWith("err") && v) errors.push(k.replace("err", "") + ": " + v);
+  }
+  (String(location.search || "").match(/\d{1,3}(?:\.\d{1,3}){3}/g) || []).filter(validIP).forEach(ip => other.push(ip));
+  const ips = [...new Set([...wifi, ...other])];
+  SYNC.net = {ips, wifi:[...new Set(wifi)], gws:[...new Set(gws)], errors, raw, at: Date.now()};
+  return SYNC.net;
+}
+try { SYNC.lastOk = +localStorage.getItem("qn_sync_ok") || 0; } catch {}
+const dataTime = d => d?.meta?.analyzed_at || d?.meta?.collected_at || "";
+const stamp = d => Date.parse(dataTime(d)) || 0;
+function serverUrl(){ try { return localStorage.getItem("qn_server") || APP?.server || ""; } catch { return APP?.server || ""; } }
+function normalizeServer(value){
+  let text = String(value||"").trim().replace(/\/+$/,"");
+  if (!text) return "";
+  if (!/^https?:\/\//i.test(text)) text = "http://" + text;
+  try {
+    const url = new URL(text);
+    if (!/^https?:\/\/[^/]+:\d+/i.test(text) && url.protocol === "http:") url.port = "8000";
+    return url.origin;
+  } catch { return null; }
+}
+function cachedData(){
+  try { const d = JSON.parse(localStorage.getItem("qn_cache") || "null"); return Array.isArray(d?.stories) ? d : null; } catch { return null; }
+}
+function saveCache(data){
+  try { localStorage.setItem("qn_cache", JSON.stringify(data)); return true; } catch {}
+  try {   /* не хватило места: сохраняем ленту без полных текстов статей */
+    const slim = {...data, stories: data.stories.map(s=>({...s, articles: s.articles.map(a=>({...a, snippet:"", fulltext: a.fulltext ? {status:a.fulltext.status, reason:a.fulltext.reason||"доступен на сервере"} : a.fulltext}))}))};
+    localStorage.setItem("qn_cache", JSON.stringify(slim)); return true;
+  } catch { return false; }
+}
+/* В APK запросы к ноутбуку делает Android (QazNative.get): на них не действуют ограничения WebView
+   на обращения к локальной сети, а ошибка приходит с точной причиной. В браузере — обычный fetch. */
+const NATIVE = typeof window.QazNative === "object" && window.QazNative && typeof window.QazNative.get === "function";
+const nativeWait = new Map();
+let nativeSeq = 0;
+window.__qnNative = (id, result) => {
+  const job = nativeWait.get(id);
+  if (!job) return;
+  nativeWait.delete(id); clearTimeout(job.timer);
+  if (String(result).startsWith("1")) job.ok(String(result).slice(1));
+  else job.fail(new Error(String(result).slice(1) || "нет ответа"));
+};
+function nativeGet(url, ms){
+  return new Promise((ok, fail) => {
+    const id = String(++nativeSeq);
+    const timer = setTimeout(() => { nativeWait.delete(id); const e = new Error("timeout: нет ответа за " + Math.round(ms/1000) + " с"); e.name = "AbortError"; fail(e); }, ms + 4000);
+    nativeWait.set(id, {ok, fail, timer});
+    try { window.QazNative.get(id, url, ms); } catch (error) { nativeWait.delete(id); clearTimeout(timer); fail(error); }
+  });
+}
+async function getJSON(path, ms, base=serverUrl()){
+  let text;
+  try {
+    if (NATIVE) text = await nativeGet(base + path, ms);
+    else {
+      const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), ms);
+      try {
+        const response = await fetch(base + path, {cache:"no-store", signal:ctl.signal});
+        if (!response.ok) { const error = new Error("HTTP " + response.status); error.status = response.status; throw error; }
+        text = await response.text();
+      } finally { clearTimeout(timer); }
+    }
+  } catch (error) {
+    if (/FileNotFoundException|HTTP 404/.test(error.message)) error.status = 404;
+    throw error;
+  }
+  try { return JSON.parse(text); } catch { throw new Error("ответ не похож на сервер QazNews"); }
+}
+/* Понятное объяснение ошибки соединения */
+function explain(message){
+  const m = String(message || "");
+  if (/CLEARTEXT/i.test(m)) return "Android запретил незашифрованное http-соединение.";
+  if (/refused|ECONNREFUSED/i.test(m)) return "Ноутбук в сети виден, но на этом порту сервер не отвечает. Запущен ли python server.py? Верный ли порт?";
+  if (/EHOSTUNREACH|ENETUNREACH|No route|unreachable/i.test(m)) return "Адрес недоступен из сети телефона: телефон и ноутбук в разных сетях, или на телефоне включён VPN.";
+  if (/timed? ?out|timeout|SocketTimeout|AbortError/i.test(m)) return "Ноутбук не ответил. Чаще всего это брандмауэр Windows (сеть в профиле «Общедоступная») или Wi‑Fi, который не пускает устройства друг к другу (кафе, вуз, хакатон). Попробуйте хот-спот ноутбука.";
+  if (/FileNotFound|HTTP 4\d\d/i.test(m)) return "Сервер ответил ошибкой. Если на телефоне включён VPN, сервер видит чужой адрес и отклоняет запрос. Либо на ноутбуке запущена старая версия server.py.";
+  if (/не похож/.test(m)) return "По этому адресу отвечает другая программа, не сервер QazNews.";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "Встроенный браузер не смог открыть адрес.";
+  return "";
+}
+function noteError(url, error){
+  SYNC.lastError = {url, message: String(error?.message || error), at: Date.now()};
+}
+function knownServers(){ try { return JSON.parse(localStorage.getItem("qn_known") || "[]"); } catch { return []; } }
+function rememberServer(base){
+  try {
+    localStorage.setItem("qn_server", base);
+    localStorage.setItem("qn_known", JSON.stringify([base, ...knownServers().filter(x=>x!==base)].slice(0,6)));
+  } catch {}
+}
+async function probe(base, ms){
+  try { const h = await getJSON("/api/health", ms, base); return h && h.app === "qaznews-spectrum" ? h : null; }
+  catch (error) { if (base === serverUrl()) noteError(base, error); return null; }
+}
+/* Поиск ноутбука: прежние адреса и шлюз Wi‑Fi, затем подсеть телефона целиком — сначала сеть Wi‑Fi. */
+function candidates(){
+  const net = phoneNet();
+  const first = [serverUrl(), APP?.server, ...knownServers()].filter(Boolean);
+  const ports = [...new Set([...first.map(b=>{ try { return new URL(b).port || "8000"; } catch { return "8000"; } }), "8000"])];
+  const lastOctets = first.map(b=>{ try { return +new URL(b).hostname.split(".")[3]; } catch { return 0; } }).filter(Boolean);
+  const prefix = ip => ip.split(".").slice(0,3).join(".");
+  const guessed = !net.ips.length;
+  const nets = [...new Set(guessed ? ["192.168.137", "192.168.43", "192.168.0", "192.168.1"]   /* адрес телефона неизвестен */
+                                   : [...net.wifi, ...net.gws, ...net.ips].map(prefix))];
+  const quick = [...first];
+  net.gws.forEach(g => ports.forEach(port => quick.push(`http://${g}:${port}`)));
+  const groups = [];
+  for (const prefixNet of nets) {
+    const hosts = [];
+    for (const port of ports) {
+      quick.push(`http://${prefixNet}.1:${port}`);
+      lastOctets.forEach(n => quick.push(`http://${prefixNet}.${n}:${port}`));
+      for (let n = 2; n < 255; n++) if (!net.ips.includes(`${prefixNet}.${n}`)) hosts.push(`http://${prefixNet}.${n}:${port}`);
+    }
+    groups.push({net: prefixNet, hosts});
+  }
+  const q = [...new Set(quick)];
+  groups.forEach(g => { g.hosts = g.hosts.filter(b => !q.includes(b)); });
+  return {quick:q, groups, guessed};
+}
+let finding = null;
+function cancelFind(){ SYNC.findToken++; if (SYNC.state === "search") { SYNC.state = "idle"; SYNC.progress = ""; renderNet(); } }
+function findServer(){
+  if (finding) return finding;
+  const token = ++SYNC.findToken;
+  finding = (async () => {
+    SYNC.lastFind = Date.now();
+    const prev = SYNC.state;
+    SYNC.state = "search"; SYNC.progress = ""; renderNet();
+    const {quick, groups, guessed} = candidates();
+    const step = NATIVE ? 32 : 48;
+    let found = null;
+    SYNC.progress = groups.length ? `в ${groups.map(g=>g.net+".*").join(", ")}` : ""; renderNet();
+    const hits = await Promise.all(quick.map(b => probe(b, 2500).then(h => h && {b, h})));
+    found = hits.find(Boolean) || null;
+    for (const g of groups) {
+      for (let i = 0; !found && i < g.hosts.length && token === SYNC.findToken; i += step) {
+        SYNC.progress = `в ${g.net}.*${guessed?" (типичная сеть)":""} · ${Math.min(i + step, g.hosts.length)} из ${g.hosts.length}`; renderNet();
+        const batch = await Promise.all(g.hosts.slice(i, i + step).map(b => probe(b, 1500).then(h => h && {b, h})));
+        found = batch.find(Boolean) || null;
+      }
+      if (found || token !== SYNC.findToken) break;
+    }
+    if (token !== SYNC.findToken) return null;   /* поиск отменён: адрес ввели вручную */
+    SYNC.progress = "";
+    if (found) { rememberServer(found.b); SYNC.health = found.h; }
+    else SYNC.state = prev === "search" ? "fail" : prev;
+    renderNet();
+    return found ? found.b : null;
+  })().finally(() => { finding = null; });
+  return finding;
+}
+function netText(){
+  const when = clock(dataTime(D));
+  if (SYNC.state === "loading") return {chip:"Обновляю…", long:"Загружаю ленту с сервера…"};
+  if (SYNC.state === "search") return {chip:"Ищу ноутбук…", long:"Ищу ноутбук в сети…", bar:`<b>Ищу ноутбук${SYNC.progress?` ${SYNC.progress}`:""}…</b> Пока показана лента от ${when}`};
+  if (SYNC.state === "noserver") return {chip:"Нет сервера", long:"Ноутбук не найден", bar:`<b>Ноутбук не найден в сети.</b> Показана лента от ${when}`};
+  if (SYNC.state === "fail") return {chip:"Нет связи", long:"Нет связи с сервером", bar:`<b>Нет связи с сервером.</b> Лента от ${when}`};
+  if (SYNC.state === "ok") return {chip:(ago(dataTime(D)) || "на связи").replace(/^0 мин назад$/,"только что"), long:`На связи · лента от ${when}`};
+  return {chip:"Лента", long:`Лента от ${when}`};
+}
+function netInfo(){
+  const src = {snapshot:"встроенный снимок", cache:"сохранённая копия", server:"сервер"}[SYNC.source];
+  const state = {idle:"—", loading:"загрузка…", ok:"на связи", fail:"нет связи с сервером", noserver:"ноутбук не найден", search:"поиск в сети…"}[SYNC.state];
+  const h = SYNC.health;
+  const auto = !h ? "—" : h.running ? "идёт сбор…" : h.auto_every ? `каждые ${h.auto_every} мин${h.next_refresh?` · следующее ${clock(h.next_refresh).replace(/^.*,\s*/,"в ")}`:""}` : "выключено";
+  return `<span>Статус</span><span>${state}</span><span>Сервер</span><span>${esc(serverUrl().replace(/^https?:\/\//,"")) || "—"}</span>
+    <span>Лента от</span><span>${clock(dataTime(D))}</span><span>Автообновление на ноутбуке</span><span>${auto}</span>
+    <span>Сравнения ИИ</span><span>${D.stories.filter(x=>x.ai).length} из ${D.stories.length}${aiReason()?` · ${esc(aiReason())}`:""}</span>
+    <span>Последняя загрузка</span><span>${SYNC.lastOk?clock(new Date(SYNC.lastOk).toISOString()):"ещё не было"}</span>
+    <span>Источник ленты</span><span>${src}</span><span>Историй</span><span>${D.stories.length}</span>`;
+}
+function diagInfo(){
+  const e = SYNC.lastError;
+  const net = SYNC.net || phoneNet();
+  return `<span>Адреса телефона</span><span>${net.ips.length?esc(net.ips.join(", ")):"не получены"}</span>
+    ${net.gws.length?`<span>Шлюз Wi‑Fi</span><span>${esc(net.gws.join(", "))}</span>`:""}
+    ${net.errors.length?`<span style="grid-column:1/-1;text-align:left;font-weight:500;color:var(--mute);font-size:12px">Android: ${esc(net.errors.join("; ").slice(0,240))}</span>`:""}
+    <span>Запросы</span><span>${NATIVE?"через Android":"через браузер"}</span>
+    <span>Последняя ошибка</span><span>${e?`${clock(new Date(e.at).toISOString()).replace(/^.*,\s*/,"")} · ${esc(e.url.replace(/^https?:\/\//,""))}`:"нет"}</span>
+    ${e?`<span style="grid-column:1/-1;text-align:left;font-weight:500;color:var(--mute);font-size:12.5px">${esc(e.message.slice(0,220))}${explain(e.message)?`<br><b style="color:var(--ink)">${esc(explain(e.message))}</b>`:""}</span>`:""}`;
+}
+function renderNet(){}   /* статус связи в интерфейсе не показывается: лента обновляется молча */
+function applyData(data, source){
+  D = normalizeData(data);
+  SYNC.source = source;
+  SEARCH = null;
+  const [v, id] = location.hash.replace(/^#/,"").split("/").map(decodePart);
+  chrome();
+  if (v === "story" && !D.stories.some(s=>s.id===id)) return;   /* открытая история не исчезает из-под пальца */
+  if (v !== "settings" && v !== "find" && v !== "search") route(true);
+}
+let syncing = null;
+function sync(force=false){
+  if (syncing) return syncing;
+  syncing = (async () => {
+    SYNC.lastTry = Date.now();
+    SYNC.error = "";
+    const mayFind = force || Date.now() - SYNC.lastFind > 120000;   /* автопоиск — не чаще раза в 2 минуты */
+    if (!serverUrl() && !(mayFind && await findServer()) && !serverUrl()) { SYNC.state = "noserver"; renderNet(); return "noserver"; }
+    SYNC.state = "loading"; renderNet();
+    const base0 = serverUrl();
+    try {
+      let health = null;
+      try { health = await getJSON("/api/health", 6000); }
+      catch (error) {
+        noteError(base0, error);
+        if (error.status === 404) health = null;
+        else if (mayFind && (await findServer() || serverUrl() !== base0)) health = await getJSON("/api/health", 6000);   /* адрес сменился */
+        else throw error;
+      }
+      SYNC.health = health;
+      planNext();
+      SYNC.state = "loading"; renderNet();
+      if (!force && health && stamp({meta:health}) && stamp({meta:health}) === stamp(D)) { markOk(); return "same"; }
+      const data = await getJSON("/api/data", 45000).catch(error => { noteError(serverUrl(), error); throw error; });
+      if (!Array.isArray(data?.stories)) { SYNC.error = data?.error ? "на сервере пока нет данных" : "неверный ответ"; throw new Error(); }
+      saveCache(data);
+      applyData(data, "server");
+      markOk();
+      return "updated";
+    } catch {
+      SYNC.state = "fail"; renderNet(); return "fail";
+    }
+  })().finally(() => { syncing = null; });
+  return syncing;
+}
+/* Пока приложение открыто — проверка раз в 5 минут; если ноутбук сейчас собирает ленту — через минуту. */
+let nextTimer = 0;
+function planNext(){
+  clearTimeout(nextTimer);
+  nextTimer = setTimeout(() => { if (!document.hidden) sync(); else planNext(); }, SYNC.health?.running ? 60000 : AUTO_MS);
+}
+function markOk(){
+  SYNC.state = "ok"; SYNC.lastOk = Date.now();
+  try { localStorage.setItem("qn_sync_ok", String(SYNC.lastOk)); } catch {}
+  renderNet();
+}
+function toast(text){
+  document.querySelectorAll(".toast").forEach(x=>x.remove());
+  const el = document.createElement("div");
+  el.className = "toast"; el.setAttribute("role","status"); el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+async function manualSync(){
+  const result = await sync(true);
+  toast({updated:"Лента обновлена", same:"Лента уже свежая", fail:"Нет связи с сервером. Показана сохранённая лента", noserver:"Ноутбук не найден. Проверьте, что сервер запущен и сеть общая"}[result] || "");
+}
+function toggleTheme(){
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+  $("#theme").textContent = t==="dark"?"Светлая тема":"Тёмная тема";
+  try{localStorage.setItem("qn_theme",t)}catch{}
+}
+
+/* --- router --- */
+window.go = h => { if (location.hash === h) route(); else location.hash = h; };
+const decodePart = text => { try { return decodeURIComponent(text); } catch { return text; } };
+function route(keepScroll){
+  if (!D) return;
+  ++searchRequest;
+  feedLimit = pageSize();
+  const [v, a, b, c, d] = location.hash.replace(/^#/,"").split("/").map(decodePart);
+  const y = scrollY;
+  if (APP) {
+    const tab = v==="find"||v==="search" ? "find" : v==="blindspot" ? "blindspot" : ["more","settings","mybias","sources","method"].includes(v) ? "more" : v==="story" ? route.tab : "feed";
+    route.tab = tab;
+    document.querySelectorAll("#tabbar a").forEach(link=>link.classList.toggle("on", link.dataset.tab===tab));
+    $("nav.topics").hidden = !(v===undefined || v==="" || v==="topic");
+    if (v === "find" || v === "search") {
+      const q = v === "search" ? (a||"") : "";
+      $("#app").innerHTML = findView(q);
+      findResults(q);
+      if (!keepScroll) scrollTo(0,0);
+      if (!q && !keepScroll) setTimeout(()=>$("#fq")?.focus(), 60);
+      return;
+    }
+  }
+  const current = v==="topic" ? "#topic/"+encodeURIComponent(a) : "#"+(v||"");
+  const menu = $("#section-menu");
+  if (menu) {
+    menu.open = false;
+    menu.querySelector("summary").classList.toggle("on", v==="topic" || v==="blindspot");
+  }
+  document.querySelectorAll("#topics a").forEach(link=>{
+    const active = link.getAttribute("href") === current;
+    link.classList.toggle("on", active);
+    if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+  });
+  if (v === "search" && a) {
+    $("#sq").value = a;
+    scrollTo(0,0);
+    doSearch(a);
+    return;
+  }
+  let html;
+  if (v === "story") html = storyView(a, b||"summary", c||"all", d||"asc");
+  else if (v === "topic") html = home(a);
+  else if (v === "blindspot") html = blindspots(a);
+  else if (v === "sources") html = sources();
+  else if (v === "mybias") html = mybias();
+  else if (v === "method") html = method();
+  else if (v === "more" && APP) html = moreView();
+  else if (v === "settings" && APP) html = settingsView();
+  else html = home();
+  $("#app").innerHTML = html;
+  animate();
+  initSides();
+  if (keepScroll) { $("#app").firstElementChild?.style.setProperty("animation","none"); scrollTo(0,y); }
+  else if (v !== "story" || !b) scrollTo(0,0);
+}
+function chrome(){
+  const topics = topicList();
+  if (APP) {
+    const current = location.hash.startsWith("#topic/") ? decodePart(location.hash.slice(7)) : "";
+    $("#topics").innerHTML = `<a class="tchip ${current?"":"on"}" href="#">Все</a>` +
+      topics.map(t=>`<a class="tchip ${t===current?"on":""}" href="#topic/${encodeURIComponent(t)}">${esc(t)}</a>`).join("");
+    renderNet();
+    return;
+  }
+  $("#topics").innerHTML = `<a class="home-link" href="#">Главная</a>
+    <details class="nav-sections" id="section-menu"><summary>Разделы <i class="chevron"></i></summary>
+      <div class="nav-menu"><a href="#blindspot">Слепые пятна</a>
+        ${topics.map(t=>`<a href="#topic/${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}
+      </div></details>`;
+  $("#u-date").textContent = new Date().toLocaleDateString("ru-RU",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("#u-upd").textContent = `Обновлено ${clock(D.meta.collected_at)}`;
+  $("#foot").textContent = `QazNews Spectrum · ${D.meta.articles} публикаций · ${D.meta.active_sources} СМИ`;
+  $("#refresh").hidden = !LIVE;
+}
+function updateFeed(){
+  const container = $("#feed-results");
+  if (!container || !feedStories.length) return;
+  container.innerHTML = feedRows(ordered(feedStories), feedFeatured);
+  animate();
+}
+$("#app").addEventListener("change", e=>{
+  if (e.target.id !== "feed-sort") return;
+  feedSort = e.target.value;
+  feedLimit = pageSize();
+  try { localStorage.setItem("qn_sort", feedSort); } catch {}
+  updateFeed();
+});
+$("#app").addEventListener("click", e=>{
+  if (e.target.id !== "feed-more") return;
+  const oldLimit = feedLimit;
+  feedLimit += pageSize();
+  updateFeed();
+  const links = $("#feed-results").querySelectorAll("h1 a,h3 a");
+  links[oldLimit]?.focus();
+});
+document.addEventListener("click", e=>{
+  const menu = $("#section-menu");
+  if (menu?.open && (!menu.contains(e.target) || e.target.closest(".nav-menu a"))) menu.open = false;
+});
+document.addEventListener("keydown", e=>{
+  const menu = $("#section-menu");
+  if (e.key === "Escape" && menu?.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
+compact.addEventListener("change", e=>{
+  document.querySelectorAll("details.fold").forEach(fold=>{ fold.open = !e.matches; });
+  feedLimit = pageSize();
+  updateFeed();
+});
+function initSides(){
+  const panes = document.querySelector(".cmp.panes");
+  if (!panes) return;
+  const tabs = [...document.querySelectorAll(".side-tab")], list = [...panes.children];
+  const mark = g => tabs.forEach(t => t.classList.toggle("on", t.dataset.side === g));
+  const show = (g, smooth) => { const el = list.find(x => x.dataset.g === g); if (el) panes.scrollTo({left: el.offsetLeft - panes.offsetLeft, behavior: smooth ? "smooth" : "auto"}); mark(g); };
+  const order = list.map(x => x.dataset.g);
+  show(order.includes("neutral") ? "neutral" : order[Math.floor((order.length - 1) / 2)], false);
+  tabs.forEach(t => t.addEventListener("click", () => show(t.dataset.side, true)));
+  let timer = 0;
+  panes.addEventListener("scroll", () => { clearTimeout(timer); timer = setTimeout(() => {
+    const i = Math.round(panes.scrollLeft / Math.max(1, panes.clientWidth + 12)); if (list[i]) mark(list[i].dataset.g); }, 60); }, {passive:true});
+}
+function closeHint(){ document.getElementById("hint")?.remove(); document.querySelectorAll(".qm.on").forEach(b=>b.classList.remove("on")); }
+document.addEventListener("click", e => {
+  const btn = e.target.closest?.(".qm, .seg[data-tip]");
+  if (btn && btn.matches(".seg") && !btn.closest(".story, .lead-story")) { closeHint(); return; }   /* в ленте полоса — часть карточки */
+  if (!btn) { if (!e.target.closest?.("#hint")) closeHint(); return; }
+  e.preventDefault(); e.stopPropagation();
+  const wasOpen = btn.classList.contains("on");
+  closeHint();
+  if (wasOpen) return;
+  btn.classList.add("on");
+  const box = document.createElement("div");
+  box.id = "hint"; box.setAttribute("role", "tooltip");
+  if (btn.dataset.hint) box.textContent = HINTS[btn.dataset.hint] || ""; else box.innerHTML = btn.dataset.tip;   /* data-tip собран из экранированных строк */
+  document.body.appendChild(box);
+  const r = btn.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+  box.style.left = Math.max(12, Math.min(r.left + r.width/2 - w/2, innerWidth - w - 12)) + "px";
+  box.style.top = (r.bottom + 8 + h > innerHeight - 70 ? r.top - h - 8 : r.bottom + 8) + "px";
+}, true);
+addEventListener("scroll", closeHint, {passive:true});
+addEventListener("hashchange", closeHint);
+$("#sform").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = $("#sq").value.trim();
+  if (q) go("#search/"+encodeURIComponent(q));
+});
+$("#theme").addEventListener("click", toggleTheme);
+try { const t = localStorage.getItem("qn_theme"); if (t) { document.documentElement.dataset.theme = t; $("#theme").textContent = t==="dark"?"Светлая тема":"Тёмная тема"; } } catch {}
+$("#refresh").addEventListener("click", async () => {
+  const btn = $("#refresh");
+  btn.disabled = true;
+  btn.textContent = "Обновляю…";
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.textContent = "Собираем публикации…";
+  document.body.appendChild(toast);
+  try {
+    const response = await fetch("api/refresh", {method:"POST"});
+    if (!response.ok) throw new Error();
+    let st;
+    do {
+      await new Promise(resolve=>setTimeout(resolve,1500));
+      const status = await fetch("api/status", {cache:"no-store"});
+      if (!status.ok) throw new Error();
+      st = await status.json();
+      const stage = [...st.log].reverse().find(line=>/\b[1-4]\/4\b/.test(line))?.match(/([1-4])\/4/)?.[1];
+      if (stage) toast.textContent = ["", "Собираем публикации…", "Объединяем публикации…",
+        "Готовим сводки…", "Обновляем ленту…"][stage];
+    } while (st.running);
+    if (st.error) throw new Error();
+    await load();
+    toast.textContent = "Лента обновлена";
+  } catch {
+    toast.textContent = "Не удалось обновить ленту.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Обновить";
+    setTimeout(()=>toast.remove(), 3500);
+  }
+});
+async function findButton(){
+  const out = $("#check");
+  SYNC.lastFind = 0;
+  const ips = phoneNet().ips;
+  out.className = "check"; out.textContent = "…";
+  const base = await findServer();
+  if (!$("#check")) return;
+  if (base) {
+    $("#srv").value = base;
+    out.className = "check ok";
+    out.textContent = `Подключено: ${base.replace(/^https?:\/\//,"")}`;
+    sync();
+  } else {
+    out.className = "check fail";
+    out.textContent = "Сервер не найден";
+    SYNC.state = "noserver"; renderNet();
+  }
+}
+async function checkServer(){
+  const input = $("#srv"), out = $("#check");
+  const url = normalizeServer(input.value);
+  if (!url) {
+    out.className = "check fail";
+    out.textContent = "Неверный адрес";
+    return;
+  }
+  input.value = url;
+  rememberServer(url);
+  cancelFind();
+  const link = $("#browser-check");
+  if (link) link.href = url + "/api/health";
+  out.className = "check"; out.textContent = "…";
+  const started = Date.now();
+  try {
+    let info;
+    try { info = await getJSON("/api/health", 8000, url); }
+    catch (error) { if (error.status !== 404) throw error; const d = await getJSON("/api/data", 45000, url); info = {stories:d.stories?.length, analyzed_at:dataTime(d)}; }
+    if (info.app && info.app !== "qaznews-spectrum") throw new Error("ответ не похож на сервер QazNews");
+    out.className = "check ok";
+    out.textContent = "Подключено";
+    SYNC.health = info; SYNC.state = "ok"; SYNC.lastError = null; renderNet();
+    if (syncing) await syncing.catch(()=>{});
+    sync(true);
+  } catch (error) {
+    noteError(url, error);
+    out.className = "check fail";
+    out.textContent = "Не удалось подключиться";
+    SYNC.state = "fail"; renderNet();
+  }
+}
+if (APP) {
+  document.addEventListener("click", e => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (!act) return;
+    e.preventDefault();
+    if (act === "back") { if (history.length > 1) history.back(); else go("#"); }
+    else if (act === "theme") { toggleTheme(); route(true); }
+    else if (act === "check") checkServer();
+    else if (act === "find") findButton();
+    else if (act === "sync") manualSync();
+  });
+  document.addEventListener("submit", e => {
+    if (e.target.id === "srvform") { e.preventDefault(); checkServer(); }
+    if (e.target.id === "fform") {
+      e.preventDefault();
+      const q = $("#fq").value.trim();
+      if (q) { rememberQuery(q); history.replaceState(null, "", "#search/" + encodeURIComponent(q)); findResults(q); $("#fq").blur(); }
+    }
+  });
+  let typing = 0;
+  document.addEventListener("input", e => {
+    if (e.target.id !== "fq") return;
+    clearTimeout(typing);
+    typing = setTimeout(() => {
+      const q = e.target.value.trim();
+      history.replaceState(null, "", q ? "#search/" + encodeURIComponent(q) : "#find");
+      findResults(q.length >= 2 ? q : "");
+    }, 250);
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - SYNC.lastTry > 60000) sync(); });
+  setInterval(() => { if (!document.hidden && !syncing && Date.now() - SYNC.lastTry > AUTO_MS + 30000) sync(); }, 60000);   /* страховка */
+  addEventListener("online", () => sync());
+}
+async function load(){
+  if (APP && !D) {
+    const saved = cachedData(), built = window.__DATA__;
+    D = normalizeData(saved && (!built || stamp(saved) >= stamp(built)) ? saved : built);
+    if (!D) { $("#app").innerHTML = '<p class="empty">Лента пока недоступна. Загружаю с сервера…</p>'; sync(); return; }
+    SYNC.source = D === saved ? "cache" : "snapshot";
+    chrome();
+    route();
+    sync();
+    return;
+  }
+  if (location.protocol.startsWith("http")) {
+    try {
+      const response = await fetch("api/data", {cache:"no-store"});
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data.stories)) {
+          D = data;
+          LIVE = !response.headers.has("X-QazNews-Offline");
+        }
+      }
+    } catch {}
+  }
+  if (!D) D = window.__DATA__;
+  D = normalizeData(D);
+  if (!D) { $("#app").innerHTML = '<p class="empty">Новости пока недоступны.</p>'; return; }
+  SEARCH = null;
+  chrome();
+  route();
+}
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+addEventListener("hashchange", route);
+load();
+}
+</script>
+</body>
+</html>

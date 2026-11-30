@@ -1,0 +1,11 @@
+.env
+__pycache__/
+data/ai_cache.json
+data/fulltext_cache.json
+data/openrouter_cache.sqlite3*
+data/run_error.log
+dist/
+mobile/signing-key.json
+data/raw/
+data/refresh.log
+*.pyc
